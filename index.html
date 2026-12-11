@@ -44,9 +44,9 @@
     button { cursor: pointer; }
 
     .app {
-      width: min(1500px, 100%);
+      width: 100%;
       min-height: 100vh;
-      margin: 0 auto;
+      margin: 0;
       background: var(--soft);
     }
     .topbar {
@@ -90,7 +90,7 @@
     }
     .tab:hover { color: var(--navy); background: #f8fbff; }
     .tab.active { color: var(--navy); border-bottom-color: var(--blue); background: #eef5ff; }
-    main { padding: 14px 22px 28px; }
+    main { padding: 14px 20px 28px; }
     .page { display: none; }
     .page.active { display: block; }
     .page-head {
@@ -497,7 +497,7 @@
       .brand { min-width: 0; }
       .tabs { order: 3; width: 100%; height: 46px; overflow-x: auto; }
       .tab { min-width: 120px; }
-      main { padding: 14px; }
+      main { padding: 14px 20px; }
       .kpis { grid-template-columns: repeat(2, 1fr); }
       .kpis.three { grid-template-columns: repeat(2, 1fr); }
       .role-kpis.count-1 { grid-template-columns: 1fr; }
@@ -663,7 +663,7 @@
           <div class="panel-head"><span class="panel-title">人员任务统计</span></div>
           <div class="table-wrap">
             <table id="timeTable">
-              <thead><tr><th>责任人</th><th>任务类型</th><th class="num">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th><th class="num">超时完成</th><th class="num">超时未完成</th></tr></thead>
+              <thead><tr><th>责任人</th><th>任务类型</th><th class="num">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -896,7 +896,7 @@
         taskGroups.forEach((item, index) => {
           const completionRate = Number(taskRate(item.completed, item.total));
           const timelyRate = Number(taskRate(item.timely, item.total));
-          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td>${item.type}</td><td class="num">${item.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td><td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td><td class="num rate warn">${item.lateCompleted}</td><td class="num rate bad">${item.overdueOpen}</td></tr>`);
+          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}"><button class="person-detail-btn" type="button" data-timeliness-owner="${owner}">${owner}</button></td>` : ''}<td>${item.type}</td><td class="num">${item.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td><td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td></tr>`);
         });
       });
       document.querySelector('#timeTable tbody').innerHTML = rows.join('');
@@ -971,23 +971,23 @@
       document.body.classList.remove('has-dialog');
     }
 
-    function openTaskDialog({statusKey = '', type = '', owner = '', rateView = '', ownerSummary = false}) {
+    function openTaskDialog({statusKey = '', type = '', owner = '', rateView = '', ownerTasks = false}) {
       const scopedStats = type ? timelinessTaskStats.filter(item => item.type === type) : timelinessTaskStats;
       const dialogHead = document.getElementById('taskDialogHeadRow');
       const dialogBody = document.querySelector('#taskDialogTable tbody');
       const dialogSummary = document.getElementById('taskDialogSummary');
       dialogSummary.hidden = true;
       dialogSummary.innerHTML = '';
-      if (ownerSummary) {
-        const taskGroups = scopedStats.map(task => {
-          const details = timelinessTaskDetails.filter(item => item.owner === owner && item.type === task.type);
-          return {type:task.type, ...summarizeTaskDetails(details)};
-        }).filter(item => item.total > 0);
-        document.getElementById('taskDialogTitle').textContent = `${owner}完成情况`;
-        dialogHead.innerHTML = '<th>责任人</th><th>任务类型</th><th class="num">应完成任务</th><th class="num">完成率</th><th class="num">及时完成率</th><th class="num">超时完成</th><th class="num">超时未完成</th>';
-        dialogBody.innerHTML = taskGroups.map((item, index) => `<tr>
-          ${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td>${item.type}</td><td class="num">${item.total}</td><td class="num rate">${taskRate(item.completed, item.total)}%</td><td class="num rate">${taskRate(item.timely, item.total)}%</td><td class="num">${item.lateCompleted}</td><td class="num">${item.overdueOpen}</td>
-        </tr>`).join('');
+      if (ownerTasks) {
+        const rows = timelinessTaskDetails.filter(item => item.owner === owner && (!type || item.type === type)).sort((left, right) => {
+          const leftIncomplete = left.statusKey === 'overdueOpen' || left.statusKey === 'pending';
+          const rightIncomplete = right.statusKey === 'overdueOpen' || right.statusKey === 'pending';
+          if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
+          return right.createdAt.localeCompare(left.createdAt);
+        });
+        document.getElementById('taskDialogTitle').textContent = `${owner}任务详情`;
+        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th><th>及时状态</th><th>整拼类型</th><th>所属组织</th>';
+        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td><td><span class="${item.timelyClass}">${item.timelyText}</span></td><td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('');
         taskDialogBackdrop.hidden = false;
         document.body.classList.add('has-dialog');
         return;
@@ -1040,6 +1040,12 @@
       const owner = document.getElementById('timelinessOwner').value;
       openTaskDialog({statusKey:button.dataset.taskStatus, type:task === '全部任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
     }));
+    document.querySelector('#timeTable tbody').addEventListener('click', event => {
+      const button = event.target.closest('[data-timeliness-owner]');
+      if (!button) return;
+      const task = document.getElementById('taskType').value;
+      openTaskDialog({ownerTasks:true, owner:button.dataset.timelinessOwner, type:task === '全部任务' ? '' : task});
+    });
     document.getElementById('closeTaskDialog').addEventListener('click', closeTaskDialog);
     taskDialogBackdrop.addEventListener('click', event => { if (event.target === taskDialogBackdrop) closeTaskDialog(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !taskDialogBackdrop.hidden) closeTaskDialog(); });
