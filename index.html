@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BI系统报表</title>
+  <style>
+    :root {
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #e2e8f0;
+      --soft: #f6f9fc;
+      --panel: #ffffff;
+      --navy: #2457a7;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #10a981;
+      --orange: #f59e0b;
+      --red: #ef5b5b;
+      --purple: #8b5cf6;
+      --chart-1: #5470c6;
+      --chart-2: #91cc75;
+      --chart-3: #fac858;
+      --chart-4: #ee6666;
+      --chart-5: #73c0de;
+      --chart-6: #3ba272;
+      --chart-7: #fc8452;
+      --chart-8: #9a60b4;
+      --chart-9: #ea7ccc;
+      --shadow: 0 2px 8px rgba(32, 78, 126, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--soft); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--soft);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(1500px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--soft);
+    }
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 24px;
+      background: #ffffff;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 4px rgba(30, 64, 105, .06);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #93c5fd;
+      color: var(--blue);
+      background: #eff6ff;
+      font-size: 17px;
+    }
+    .tabs { display: flex; align-self: stretch; gap: 4px; }
+    .tab {
+      min-width: 132px;
+      padding: 0 18px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: #5f6f85;
+      font-weight: 600;
+    }
+    .tab:hover { color: var(--navy); background: #f8fbff; }
+    .tab.active { color: var(--navy); border-bottom-color: var(--blue); background: #eef5ff; }
+    main { padding: 14px 22px 28px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 22px; line-height: 1.4; }
+    .period-label { color: var(--muted); font-size: 13px; }
+    .demo-tag {
+      border: 1px solid #c7ced8;
+      padding: 4px 8px;
+      color: #596579;
+      background: #fff;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .filters {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .role-tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 0 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+    .role-tab { min-width: 96px; height: 38px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #5f6f85; white-space: nowrap; font-weight: 600; }
+    .role-tab:hover { color: var(--navy); background: #f1f7ff; }
+    .role-tab.active { color: var(--navy); border-bottom-color: var(--blue); background: #eef5ff; }
+    .work-filter { min-height: 58px; flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; }
+    .work-filter > * { flex-shrink: 0; }
+    .work-filter .filter-spacer { flex: 1 1 auto; min-width: 0; }
+    .work-filter .field { width: 108px; min-width: 108px; }
+    .work-filter .field select { width: 100%; }
+    .work-filter .field label { display: none; }
+    .work-filter .secondary-btn, .work-filter .query-btn { white-space: nowrap; }
+    .timeliness-filter .field.wide { width: 142px; min-width: 142px; }
+    .timeliness-filter .field.wide input { width: 100%; }
+    .exception-filter .field { width: 128px; min-width: 128px; }
+    .time-filter { position: relative; min-width: 170px; }
+    .time-inline { display: flex; height: 34px; border: 1px solid #cdd5df; border-radius: 4px; background: #fff; }
+    .required-mark { display: grid; place-items: center; width: 16px; color: var(--red); }
+    .time-inline select { width: 56px; height: 32px; padding: 0 4px; border: 0; border-right: 1px solid #d7dde5; border-radius: 0; }
+    .range-trigger { width: 96px; padding: 0 7px; border: 0; background: #fff; color: #98a2b3; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .range-trigger.has-value { color: var(--ink); }
+    .date-popover { position: absolute; left: 0; top: 40px; z-index: 20; display: none; align-items: center; gap: 7px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(30,64,105,.16); }
+    .date-popover.show { display: flex; }
+    .date-popover input { width: 138px; }
+    .date-popover button { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--navy); color: #fff; }
+    .quick-period { display: flex; gap: 6px; }
+    .quick-period button { height: 34px; padding: 0 6px; border: 1px solid #cdd5df; border-radius: 4px; background: #fff; color: #536075; white-space: nowrap; }
+    .quick-period button:hover, .quick-period button.active { border-color: #8bb8ee; color: var(--navy); background: #eef6ff; }
+    .field { display: grid; gap: 5px; min-width: 120px; }
+    .field.wide { min-width: 158px; }
+    .field label { color: var(--muted); font-size: 12px; }
+    select, input[type="date"], input[type="search"] {
+      height: 34px;
+      border: 1px solid #cdd5df;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 10px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(40,120,199,.12); }
+    .filter-spacer { flex: 1; }
+    .secondary-btn {
+      height: 34px;
+      padding: 0 13px;
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid #b9c4d1;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .secondary-btn:hover { background: #f3f6f9; }
+    .query-btn { height: 34px; padding: 0 18px; border: 1px solid var(--navy); border-radius: 4px; background: var(--navy); color: #fff; font-weight: 700; }
+    .query-btn:hover { background: #142f50; }
+    .segment {
+      display: inline-flex;
+      height: 34px;
+      border: 1px solid #bcc6d3;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .segment button {
+      min-width: 76px;
+      border: 0;
+      border-right: 1px solid #d6dce4;
+      background: #fff;
+      color: #4d5a6e;
+      padding: 0 12px;
+    }
+    .segment button:last-child { border-right: 0; }
+    .segment button.active { background: var(--navy); color: #fff; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .role-kpis.count-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .role-kpis.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .role-kpis.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi {
+      position: relative;
+      min-height: 104px;
+      padding: 16px 17px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--blue);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+    }
+    .kpi.green { border-top-color: var(--green); }
+    .kpi.orange { border-top-color: var(--orange); }
+    .kpi.red { border-top-color: var(--red); }
+    .kpi.purple { border-top-color: var(--purple); }
+    .kpi-label { color: var(--muted); font-weight: 600; }
+    .kpi-note { margin-top: 3px; color: #7a879a; font-size: 12px; line-height: 1.35; }
+    .kpi-value { margin-top: 7px; font-size: 28px; line-height: 1.1; font-weight: 700; }
+    .kpi-unit { margin-left: 5px; font-size: 13px; color: var(--muted); font-weight: 400; }
+    .kpi-breakdown { margin-top: 8px; color: #536075; font-size: 12px; font-weight: 600; }
+    .kpi-delta { position: absolute; right: 16px; bottom: 15px; color: var(--green); font-size: 12px; }
+    .kpi-delta.down { color: var(--red); }
+    .kpi-view {
+      position: absolute;
+      right: 13px;
+      bottom: 11px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #c5d1df;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpi-view:hover { border-color: #8bb8ee; background: #eef6ff; }
+    .weekly-summary-head { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; padding: 0 2px; }
+    .weekly-summary-head strong { font-size: 14px; }
+    .weekly-summary-head span { color: var(--muted); font-size: 12px; }
+    .exception-person-panel { margin-bottom: 0; }
+    .grid-2.exception-summary-grid { grid-template-columns: .6fr 1.4fr; }
+    .person-detail-btn { padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 600; }
+    .person-detail-btn:hover { text-decoration: underline; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .grid-2.equal { grid-template-columns: 1fr 1fr; }
+    .grid-2.single { grid-template-columns: 1fr; }
+    .panel {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+      border-bottom: 1px solid #e5e9ef;
+    }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-meta { color: var(--muted); font-size: 12px; }
+    .panel-title-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .unit-rule { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .panel-body { padding: 16px; }
+    .expand-btn { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid #c6d2e1; border-radius: 4px; background: #fff; color: var(--navy); font-size: 18px; line-height: 1; }
+    .expand-btn:hover { border-color: #8bb8ee; background: #eef6ff; }
+    body.has-expanded { overflow: hidden; }
+    body.has-expanded::before { content: ""; position: fixed; inset: 0; z-index: 90; background: rgba(25, 45, 72, .32); }
+    .panel.is-expanded { position: fixed; inset: 12px; z-index: 100; display: flex; flex-direction: column; margin: 0; background: #fff; box-shadow: 0 18px 60px rgba(20,45,75,.28); }
+    .panel.is-expanded .panel-head { flex: 0 0 52px; }
+    .panel.is-expanded .vertical-chart-wrap { flex: 1; display: flex; align-items: stretch; overflow: auto; }
+    .panel.is-expanded .vertical-chart { width: 100%; min-width: 0; height: calc(100vh - 96px); justify-content: space-around; }
+    .panel.is-expanded .table-wrap { flex: 1; max-height: none; overflow: auto; }
+    .panel.is-expanded .task-rate-list { flex: 1; overflow: auto; padding: 22px; }
+    .panel.is-expanded .person-rate-chart-wrap { flex: 1; display: flex; overflow: auto; padding: 24px; }
+    .panel.is-expanded .person-rate-chart { width: 100%; min-width: 760px; height: calc(100vh - 105px); }
+
+    .chart-switch { display: inline-flex; height: 28px; border: 1px solid #bcc6d3; border-radius: 4px; overflow: hidden; }
+    .chart-switch button { min-width: 50px; padding: 0 9px; border: 0; border-right: 1px solid #d6dce4; background: #fff; color: #536075; font-size: 12px; }
+    .chart-switch button:last-child { border-right: 0; }
+    .chart-switch button.active { color: #fff; background: var(--navy); }
+    .vertical-chart-wrap { overflow-x: auto; padding: 14px 14px 10px; }
+    .vertical-chart { min-width: 850px; height: 246px; display: flex; align-items: stretch; gap: 13px; }
+    .vbar-item { width: 58px; flex: 0 0 58px; display: grid; grid-template-rows: 1fr 28px; gap: 7px; text-align: center; }
+    .vbar-area { min-height: 0; display: flex; align-items: end; justify-content: center; border-bottom: 1px solid #cfd6df; }
+    .vbar { position: relative; width: 32px; min-height: 4px; background: var(--blue); transition: height .3s ease; }
+    .vbar-value { position: absolute; left: 50%; top: -21px; transform: translateX(-50%); color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .vbar-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vbar-stack { position: relative; width: 38px; min-height: 8px; display: flex; flex-direction: column; justify-content: end; }
+    .vbar-segment { display: grid; place-items: center; min-height: 18px; color: #fff; font-size: 10px; font-weight: 700; overflow: hidden; }
+    .vbar-segment.lcl { background: var(--chart-2); }
+    .vbar-segment.consol { background: var(--chart-3); color: #584b16; }
+    .vbar-segment.fcl { background: var(--chart-1); }
+    .vbar-total { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .ticket-legend { display: none; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .ticket-legend.show { display: flex; }
+    .ticket-legend i { width: 9px; height: 9px; display: inline-block; margin-right: 4px; }
+
+    .donut-wrap { min-height: 220px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+    .donut {
+      width: 154px;
+      aspect-ratio: 1;
+      position: relative;
+      border-radius: 50%;
+      background: conic-gradient(var(--chart-1) 0 56%, var(--chart-3) 56% 79%, var(--chart-2) 79% 100%);
+    }
+    .donut::after { content: ""; position: absolute; inset: 31px; border-radius: 50%; background: #fff; }
+    .donut-center { position: absolute; inset: 0; display: grid; place-content: center; z-index: 1; text-align: center; font-weight: 700; }
+    .donut-center strong { font-size: 24px; }
+    .legend { display: grid; gap: 11px; }
+    .legend-row { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; background: var(--chart-1); }
+    .dot.orange { background: var(--chart-3); }
+    .dot.green { background: var(--chart-2); }
+    .dot.red { background: var(--chart-4); }
+    .dot.purple { background: var(--chart-8); }
+
+    .chart-area { height: 236px; position: relative; overflow: hidden; }
+    .chart-area svg { width: 100%; height: 100%; display: block; }
+    .gridline { stroke: #e5e9ee; stroke-width: 1; }
+    .axis-label { fill: #758195; font-size: 11px; }
+    .line-main { fill: none; stroke: var(--chart-1); stroke-width: 3; }
+    .line-alt { fill: none; stroke: var(--chart-2); stroke-width: 3; }
+    .point { fill: #fff; stroke: var(--chart-1); stroke-width: 2; }
+    .point.alt { stroke: var(--chart-2); }
+
+    .table-panel { margin-bottom: 14px; }
+    .table-tools { display: flex; align-items: center; gap: 8px; }
+    .table-tools input { width: 190px; }
+    .dimension-switch { display: inline-flex; height: 32px; border: 1px solid #c6d2e1; border-radius: 4px; overflow: hidden; }
+    .dimension-switch label { position: relative; display: flex; align-items: center; padding: 0 12px; color: #536075; cursor: pointer; border-right: 1px solid #d9e0e8; }
+    .dimension-switch label:last-child { border-right: 0; }
+    .dimension-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .dimension-switch label.active { color: #fff; background: var(--navy); }
+    .month-table th { text-align: center; }
+    .month-table td { text-align: right; }
+    .month-table td:first-child, .month-table td:nth-child(2), .month-table th:first-child, .month-table th:nth-child(2) { text-align: left; }
+    .month-view { display: none; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: 42px;
+      padding: 0 13px;
+      background: #f6f8fa;
+      color: #536075;
+      text-align: left;
+      font-size: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    td { height: 44px; padding: 0 13px; border-bottom: 1px solid #edf0f3; }
+    #workTable .group-cell, #timeTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
+    tbody tr:hover { background: #f7fbfd; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rate { font-weight: 700; color: var(--green); }
+    .rate.warn { color: var(--orange); }
+    .rate.bad { color: var(--red); }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid #aed9ce;
+      background: #edf8f4;
+      color: #176d59;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+    .status.warn { border-color: #efc38e; background: #fff7ed; color: #a75c13; }
+    .status.bad { border-color: #e6aeae; background: #fff3f3; color: #ad3939; }
+    .status.neutral { border-color: #cdd5df; background: #f5f7f9; color: #596579; }
+
+    .metric-bars { display: grid; gap: 13px; }
+    .metric-row { display: grid; grid-template-columns: 116px 1fr 48px; align-items: center; gap: 10px; }
+    .metric-track { height: 22px; background: #edf0f4; }
+    .metric-fill { height: 100%; background: var(--chart-2); }
+    .metric-fill.warn { background: var(--chart-3); }
+    .metric-fill.bad { background: var(--chart-4); }
+
+    .task-rate-list { display: grid; gap: 12px; padding: 14px 15px 16px; }
+    .task-rate-row {
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 116px minmax(150px, 1fr) minmax(150px, 1fr) 44px;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #edf0f3;
+    }
+    .task-rate-row[hidden] { display: none; }
+    .task-rate-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .task-rate-name { font-size: 13px; font-weight: 600; }
+    .task-rate-metric { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 7px; }
+    .task-rate-label { color: var(--muted); font-size: 11px; }
+    .task-rate-track { height: 12px; overflow: hidden; background: #edf0f4; }
+    .task-rate-fill { height: 100%; background: var(--chart-1); }
+    .task-rate-fill.timely { background: var(--chart-2); }
+    .task-rate-value { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .task-view-btn { height: 28px; padding: 0; border: 0; background: transparent; color: var(--blue); font-size: 12px; font-weight: 600; }
+    .task-view-btn:hover { text-decoration: underline; }
+
+    .person-rate-legend { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .person-rate-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .person-rate-legend i { width: 9px; height: 9px; display: inline-block; }
+    .person-rate-chart-wrap { overflow-x: auto; padding: 14px 14px 10px; }
+    .person-rate-chart { min-width: 610px; height: 292px; display: grid; grid-template-columns: 42px 1fr; }
+    .person-rate-axis { position: relative; height: 226px; margin-top: 22px; color: #758195; font-size: 10px; }
+    .person-rate-axis span { position: absolute; right: 7px; transform: translateY(50%); }
+    .person-rate-axis span:nth-child(1) { top: -5px; transform: none; }
+    .person-rate-axis span:nth-child(2) { top: 25%; }
+    .person-rate-axis span:nth-child(3) { top: 50%; }
+    .person-rate-axis span:nth-child(4) { top: 75%; }
+    .person-rate-axis span:nth-child(5) { bottom: -5px; transform: none; }
+    .person-rate-plot { position: relative; min-width: 0; padding-top: 22px; }
+    .person-rate-grid { position: absolute; inset: 22px 0 28px; pointer-events: none; background: repeating-linear-gradient(to bottom, #e7ebf0 0, #e7ebf0 1px, transparent 1px, transparent 25%); border-bottom: 1px solid #cfd6df; }
+    .person-rate-groups { position: relative; z-index: 1; height: 100%; display: flex; align-items: stretch; gap: 12px; }
+    .person-rate-group { min-width: 78px; flex: 1; display: grid; grid-template-rows: 1fr 28px; text-align: center; }
+    .person-rate-bars { min-height: 0; display: flex; align-items: end; justify-content: center; gap: 7px; }
+    .person-rate-bar { position: relative; width: 26px; min-height: 3px; background: var(--chart-1); }
+    .person-rate-bar.timely { background: var(--chart-2); }
+    .person-rate-value { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); color: var(--ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .person-rate-name { align-self: center; font-size: 12px; font-weight: 600; }
+
+    body.has-dialog { overflow: hidden; }
+    .task-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+      background: rgba(25, 45, 72, .42);
+    }
+    .task-dialog-backdrop[hidden] { display: none; }
+    .task-dialog {
+      width: min(1120px, 100%);
+      min-width: 0;
+      max-width: 100%;
+      max-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 22px 70px rgba(16, 36, 62, .3);
+    }
+    .task-dialog-head { min-height: 56px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--line); }
+    .task-dialog-title { font-size: 16px; font-weight: 700; }
+    .dialog-close { width: 32px; height: 32px; margin-left: auto; padding: 0; border: 0; background: transparent; color: #536075; font-size: 24px; line-height: 1; }
+    .dialog-close:hover { background: #f2f5f8; }
+    .task-dialog-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #f8fafc; }
+    .task-dialog-summary[hidden] { display: none; }
+    .task-summary-item { min-height: 72px; display: grid; align-content: center; gap: 5px; padding: 10px 18px; border-right: 1px solid var(--line); }
+    .task-summary-item:last-child { border-right: 0; }
+    .task-summary-item span { color: var(--muted); font-size: 12px; }
+    .task-summary-item strong { font-size: 21px; font-variant-numeric: tabular-nums; }
+    .task-dialog .table-wrap { width: 100%; min-width: 0; max-width: 100%; flex: 1; min-height: 250px; overflow: auto; }
+    .task-dialog .group-cell { vertical-align: middle; font-weight: 700; background: #f8fafc; border-right: 1px solid var(--line); }
+
+    .stacked-bars { height: 226px; display: flex; align-items: end; gap: 18px; padding: 20px 12px 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
+    .stack-item { flex: 1; min-width: 45px; display: grid; grid-template-rows: 1fr 30px; align-items: end; height: 100%; text-align: center; }
+    .stack { width: min(46px, 70%); margin: 0 auto; display: flex; flex-direction: column; justify-content: end; height: 100%; }
+    .stack > div { min-height: 2px; }
+    .stack .ok { background: var(--chart-2); }
+    .stack .late { background: var(--chart-3); }
+    .stack .open { background: var(--chart-4); }
+    .stack-label { color: var(--muted); font-size: 12px; align-self: center; overflow: hidden; text-overflow: ellipsis; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 10;
+      display: none;
+      padding: 11px 15px;
+      background: #172b42;
+      color: #fff;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    }
+    .toast.show { display: block; animation: fade 2.4s ease both; }
+    @keyframes fade { 0% { opacity: 0; transform: translateY(8px); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+    @media (max-width: 1000px) {
+      .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding: 10px 16px 0; }
+      .brand { min-width: 0; }
+      .tabs { order: 3; width: 100%; height: 46px; overflow-x: auto; }
+      .tab { min-width: 120px; }
+      main { padding: 14px; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpis.three { grid-template-columns: repeat(2, 1fr); }
+      .role-kpis.count-1 { grid-template-columns: 1fr; }
+      .role-kpis.count-2, .role-kpis.count-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-2.equal, .grid-2.exception-summary-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .kpi { min-height: 92px; padding: 13px; }
+      .kpi-value { font-size: 23px; }
+      .field, .field.wide { min-width: calc(50% - 5px); flex: 1; }
+      .work-filter { flex-wrap: wrap; overflow-x: visible; }
+      .work-filter > * { flex-shrink: 1; }
+      .work-filter .field { width: auto; min-width: calc(50% - 5px); }
+      .time-filter { min-width: 100%; }
+      .time-inline { width: 100%; }
+      .range-trigger { flex: 1; }
+      .quick-period { width: 100%; }
+      .quick-period button { flex: 1; }
+      .date-popover { left: 0; right: 0; flex-wrap: wrap; }
+      .date-popover input { width: 112px; flex: 1; }
+      .filter-spacer { display: none; }
+      .segment { width: 100%; }
+      .segment button { flex: 1; min-width: 0; }
+      .donut-wrap { flex-direction: column; }
+      .table-tools input { width: 130px; }
+      .metric-row { grid-template-columns: 92px 1fr 42px; }
+      .task-rate-row { grid-template-columns: 92px 1fr 40px; gap: 8px; }
+      .task-rate-metric { grid-template-columns: 45px 1fr 42px; }
+      .task-rate-metric + .task-rate-metric { grid-column: 2; }
+      .task-view-btn { grid-column: 3; grid-row: 1 / span 2; }
+      .task-dialog-backdrop { padding: 0; }
+      .task-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
+      .task-dialog-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .task-summary-item:nth-child(2) { border-right: 0; }
+      .task-summary-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .person-rate-chart { min-width: 660px; }
+      .unit-rule { white-space: normal; line-height: 1.4; }
+      #workloadTablePanel .panel-head { height: auto; min-height: 64px; align-items: center; gap: 8px; padding: 8px 14px; }
+      #workloadTablePanel .panel-title-group { min-width: 122px; display: grid; gap: 2px; }
+      #workloadTablePanel .table-tools { margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">▦</span>BI系统报表</div>
+      <nav class="tabs" aria-label="报表切换">
+        <button class="tab active" data-page="workload">工作量统计</button>
+        <button class="tab" data-page="timeliness">完成及及时率</button>
+        <button class="tab" data-page="exception">异常进度管理</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page active" id="workload">
+        <nav class="role-tabs" id="roleTabs" aria-label="岗位切换">
+          <button class="role-tab active" data-role="客服">客服</button><button class="role-tab" data-role="出口单证">出口单证</button><button class="role-tab" data-role="出口操作（拼箱）">出口操作（拼箱）</button><button class="role-tab" data-role="出口操作（整箱）">出口操作（整箱）</button><button class="role-tab" data-role="进口单证">进口单证</button><button class="role-tab" data-role="进口操作">进口操作</button>
+        </nav>
+        <div class="filters work-filter">
+          <div class="time-filter">
+            <div class="time-inline">
+              <span class="required-mark">*</span>
+              <select id="workTimeType" aria-label="时间口径"><option>ETD</option><option>ETA</option></select>
+              <button class="range-trigger" id="rangeTrigger" type="button">时间起止</button>
+            </div>
+            <div class="date-popover" id="datePopover"><input type="date" id="customStart"><span>至</span><input type="date" id="customEnd"><button type="button" id="applyRange">确定</button></div>
+          </div>
+          <div class="quick-period" id="workMode"><button class="active" data-mode="today">今天</button><button data-mode="7">未来7天</button><button data-mode="15">未来15天</button><button type="button" id="customTimeButton">自定义时间</button></div>
+          <div class="field"><label>整拼类型</label><select class="filter-select" id="cargoTypeSelect"><option>整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
+          <div class="field"><label>所属组织</label><select class="filter-select" id="organizationSelect"><option>所属组织：全部</option></select></div>
+          <div class="field"><label>服务类型</label><select class="filter-select" id="serviceTypeSelect"><option>服务类型：全部</option><option>全程服务</option><option>前端服务</option><option>后端服务</option><option>其他服务</option></select></div>
+          <button class="secondary-btn reset-btn">重置</button>
+          <button class="query-btn" id="workQuery">查询</button>
+          <div class="filter-spacer"></div>
+        </div>
+
+        <div class="kpis role-kpis count-3 dashboard-section" id="roleKpis">
+          <div class="kpi" id="roleKpi1"><div class="kpi-label" id="roleKpiLabel1">总订单数量</div><div class="kpi-value" id="roleKpiValue1">267<span class="kpi-unit">单</span></div><div class="kpi-breakdown" id="roleKpiBreakdown1">FCL 132单&nbsp;&nbsp;/&nbsp;&nbsp;LCL 135单</div></div>
+          <div class="kpi orange" id="roleKpi2"><div class="kpi-label" id="roleKpiLabel2">总箱量</div><div class="kpi-value" id="roleKpiValue2">298.0<span class="kpi-unit">FEU</span></div><div class="kpi-breakdown" id="roleKpiBreakdown2" hidden></div></div>
+          <div class="kpi green" id="roleKpi3"><div class="kpi-label" id="roleKpiLabel3">总体积</div><div class="kpi-value" id="roleKpiValue3">1,315.000<span class="kpi-unit">CBM</span></div><div class="kpi-breakdown" id="roleKpiBreakdown3" hidden></div></div>
+        </div>
+
+        <div class="grid-2 dashboard-section" id="dashboardCharts">
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">员工业务量</span><div class="table-tools"><div class="ticket-legend" id="ticketLegend"><span data-ticket-type="lcl"><i style="background:#91cc75"></i>LCL</span><span data-ticket-type="consol"><i style="background:#fac858"></i>CONSOL</span><span data-ticket-type="fcl"><i style="background:#5470c6"></i>FCL</span></div><div class="chart-switch" id="chartMetric"><button class="active" data-metric="feu">FEU</button><button data-metric="cbm">CBM</button><button data-metric="tickets">票数</button></div><button class="expand-btn" id="expandChart" type="button" title="放大柱状图" aria-label="放大柱状图">⛶</button></div></div>
+            <div class="vertical-chart-wrap"><div class="vertical-chart" id="employeeChart"></div></div>
+          </section>
+          <section class="panel" id="serviceChartPanel">
+            <div class="panel-head"><span class="panel-title">服务类型</span><span class="panel-meta">订单票数占比</span></div>
+            <div class="donut-wrap">
+              <div class="donut" id="serviceDonut"><div class="donut-center"><strong id="serviceTotal">267</strong><span>票</span></div></div>
+              <div class="legend">
+                <div class="legend-row"><span class="dot"></span><span>全程服务</span><strong id="serviceShare1">56%</strong></div>
+                <div class="legend-row"><span class="dot orange"></span><span>前端服务</span><strong id="serviceShare2">23%</strong></div>
+                <div class="legend-row"><span class="dot green"></span><span>后端服务</span><strong id="serviceShare3">21%</strong></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel table-panel" id="workloadTablePanel">
+          <div class="panel-head">
+            <span class="panel-title">业务量明细</span>
+            <div class="table-tools"><button class="expand-btn" id="expandTable" type="button" title="全屏查看列表" aria-label="全屏查看列表">⛶</button></div>
+          </div>
+          <div class="table-wrap" id="employeeView">
+            <table id="workTable">
+              <thead><tr><th>客服</th><th>助记码</th><th>起运港</th><th>交货地</th><th>最终目的地</th><th>出运标识</th><th class="num">订单总数</th><th class="num">FCL总数</th><th class="num">LCL总数</th></tr></thead>
+              <tbody>
+                <tr><td class="group-cell" rowspan="3">刘芳</td><td>CN0018</td><td>SHANGHAI</td><td>LONG BEACH, CA</td><td>CAJW07</td><td>F</td><td class="num">55</td><td class="num">30</td><td class="num">25</td></tr>
+                <tr><td>CN0018</td><td>NINGBO</td><td>HOUSTON, TX</td><td>CAJW07</td><td>C</td><td class="num">55</td><td class="num">30</td><td class="num">25</td></tr>
+                <tr><td>ZYWL</td><td>YANTIAN</td><td>VANCOUVER, BC</td><td>CATOR</td><td>CO</td><td class="num">30</td><td class="num">18</td><td class="num">12</td></tr>
+                <tr><td class="group-cell">周明</td><td>VS0001</td><td>YANTIAN</td><td>HOUSTON, TX</td><td>CAJW07</td><td>F</td><td class="num">46</td><td class="num">24</td><td class="num">22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="timeliness">
+        <nav class="role-tabs" id="timelinessRoleTabs" aria-label="完成及时率岗位切换">
+          <button class="role-tab active" type="button" data-timeliness-role="客服">客服</button>
+          <button class="role-tab" type="button" data-timeliness-role="出口操作">出口操作</button>
+          <button class="role-tab" type="button" data-timeliness-role="进口单证">进口单证</button>
+          <button class="role-tab" type="button" data-timeliness-role="进口操作">进口操作</button>
+        </nav>
+        <div class="filters work-filter timeliness-filter">
+          <div class="field wide"><label>开始日期</label><input type="date" value="2026-12-01"></div>
+          <div class="field wide"><label>结束日期</label><input type="date" value="2026-12-31"></div>
+          <div class="field"><label>任务类型</label><select id="taskType"></select></div>
+          <div class="field"><label>整拼类型</label><select class="filter-select"><option>整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
+          <div class="field"><label>所属组织</label><select class="filter-select"><option>所属组织：全部</option><option>深圳网优达</option><option>上海网优达</option></select></div>
+          <div class="field"><label>责任人</label><select class="filter-select" id="timelinessOwner"></select></div>
+          <button class="secondary-btn reset-btn">重置</button>
+          <button class="query-btn" id="timelinessQuery" type="button">查询</button>
+          <div class="filter-spacer"></div>
+        </div>
+
+        <div class="kpis" id="timelinessKpis">
+          <div class="kpi green"><div class="kpi-label">完成率</div><div class="kpi-value" id="timelinessCompletionValue"></div><button class="kpi-view" type="button" data-rate-view="completion">查看</button></div>
+          <div class="kpi"><div class="kpi-label">及时完成率</div><div class="kpi-value" id="timelinessTimelyValue"></div></div>
+          <div class="kpi orange"><div class="kpi-label">超时完成</div><div class="kpi-value" id="timelinessLateValue"></div><button class="kpi-view" type="button" data-task-status="lateCompleted">查看</button></div>
+          <div class="kpi red"><div class="kpi-label">超时未完成</div><div class="kpi-value" id="timelinessOverdueValue"></div><button class="kpi-view" type="button" data-task-status="overdueOpen">查看</button></div>
+        </div>
+
+        <div class="grid-2 equal">
+          <section class="panel" id="taskMetricsPanel">
+            <div class="panel-head"><span class="panel-title">各人员完成率与及时完成率</span><div class="table-tools"><div class="person-rate-legend"><span><i style="background:#5470c6"></i>完成率</span><span><i style="background:#91cc75"></i>及时完成率</span></div><button class="expand-btn" id="expandTaskMetrics" type="button" title="放大人员完成率" aria-label="放大人员完成率">⛶</button></div></div>
+            <div class="person-rate-chart-wrap"><div class="person-rate-chart" id="taskRateRows"></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">任务完成构成</span><span class="panel-meta">及时 / 超时 / 未完成</span></div>
+            <div class="stacked-bars" id="timelinessComposition"></div>
+            <div class="panel-body legend" style="grid-template-columns:repeat(3,1fr)">
+              <div class="legend-row"><span class="dot green"></span><span>及时完成</span></div><div class="legend-row"><span class="dot orange"></span><span>超时完成</span></div><div class="legend-row"><span class="dot red"></span><span>未完成</span></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel table-panel">
+          <div class="panel-head"><span class="panel-title">人员任务统计</span></div>
+          <div class="table-wrap">
+            <table id="timeTable">
+              <thead><tr><th>责任人</th><th>任务类型</th><th class="num">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th><th class="num">超时完成</th><th class="num">超时未完成</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="exception">
+        <div class="weekly-summary-head"><strong>本周异常概览</strong><span>统计周期：2026-12-07 至 2026-12-13 · 不受下方查询条件影响</span></div>
+        <div class="kpis" id="exceptionWeeklyKpis">
+          <div class="kpi red"><div class="kpi-label">已超时</div><div class="kpi-note">创建14天后仍未处理</div><div class="kpi-value">5<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="overdue">查看</button></div>
+          <div class="kpi"><div class="kpi-label">未处理</div><div class="kpi-value">18<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="unprocessed">查看</button></div>
+          <div class="kpi orange"><div class="kpi-label">本周新增</div><div class="kpi-value">12<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="newThisWeek">查看</button></div>
+          <div class="kpi green"><div class="kpi-label">本周关闭</div><div class="kpi-value">9<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="closedThisWeek">查看</button></div>
+        </div>
+
+        <div class="filters work-filter exception-filter">
+          <div class="time-filter">
+            <div class="time-inline">
+              <span class="required-mark">*</span>
+              <select id="exceptionTimeType" aria-label="时间口径"><option>ETD</option><option>ETA</option></select>
+              <button class="range-trigger" id="exceptionRangeTrigger" type="button">时间起止</button>
+            </div>
+            <div class="date-popover" id="exceptionDatePopover"><input type="date" id="exceptionCustomStart"><span>至</span><input type="date" id="exceptionCustomEnd"><button type="button" id="exceptionApplyRange">确定</button></div>
+          </div>
+          <div class="quick-period" id="exceptionTimeMode"><button class="active" data-exception-mode="today">今天</button><button data-exception-mode="7">未来7天</button><button data-exception-mode="15">未来15天</button><button type="button" id="exceptionCustomTimeButton">自定义时间</button></div>
+          <div class="field"><label>异常类型</label><select class="filter-select"><option>异常类型：全部</option><option>舱位延误</option><option>拖车异常</option><option>查验</option><option>派送延误</option><option>费用差异</option></select></div>
+          <div class="field"><label>处理人</label><select class="filter-select"><option>处理人：全部</option><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈静</option></select></div>
+          <button class="secondary-btn reset-btn">重置</button>
+          <button class="query-btn" id="exceptionQuery" type="button">查询</button>
+          <div class="filter-spacer"></div>
+        </div>
+
+        <div class="grid-2 exception-summary-grid">
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">异常类型分布</span></div>
+            <div class="donut-wrap">
+              <div class="donut" style="background:conic-gradient(var(--chart-1) 0 33.3%,var(--chart-4) 33.3% 61.1%,var(--chart-3) 61.1% 77.8%,var(--chart-2) 77.8% 88.9%,var(--chart-8) 88.9% 100%)"><div class="donut-center"><strong>18</strong><span>项</span></div></div>
+              <div class="legend">
+                <div class="legend-row"><span class="dot"></span><span>舱位延误</span><strong>6</strong></div>
+                <div class="legend-row"><span class="dot red"></span><span>拖车异常</span><strong>5</strong></div>
+                <div class="legend-row"><span class="dot orange"></span><span>查验</span><strong>3</strong></div>
+                <div class="legend-row"><span class="dot green"></span><span>派送延误</span><strong>2</strong></div>
+                <div class="legend-row"><span class="dot purple"></span><span>费用差异</span><strong>2</strong></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel table-panel exception-person-panel">
+            <div class="panel-head"><span class="panel-title">异常统计</span></div>
+            <div class="table-wrap">
+              <table id="exceptionPersonTable">
+                <thead><tr><th>处理人</th><th class="num">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th></tr></thead>
+                <tbody>
+                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="张伟">张伟</button></td><td class="num">7</td><td class="num">2</td><td class="num">5</td><td class="num rate bad">2</td></tr>
+                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="李娜">李娜</button></td><td class="num">6</td><td class="num">2</td><td class="num">4</td><td class="num rate bad">1</td></tr>
+                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="王强">王强</button></td><td class="num">5</td><td class="num">2</td><td class="num">3</td><td class="num rate bad">1</td></tr>
+                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="赵敏">赵敏</button></td><td class="num">5</td><td class="num">2</td><td class="num">3</td><td class="num rate bad">1</td></tr>
+                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="陈静">陈静</button></td><td class="num">4</td><td class="num">1</td><td class="num">3</td><td class="num">0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="task-dialog-backdrop" id="taskDialogBackdrop" hidden>
+    <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="taskDialogTitle">
+      <div class="task-dialog-head"><span class="task-dialog-title" id="taskDialogTitle">任务查看</span><button class="dialog-close" id="closeTaskDialog" type="button" aria-label="关闭">×</button></div>
+      <div class="task-dialog-summary" id="taskDialogSummary" hidden></div>
+      <div class="table-wrap">
+        <table id="taskDialogTable">
+          <thead><tr id="taskDialogHeadRow"><th>订单号</th><th>任务类型</th><th class="num">任务完成率</th><th class="num">任务及时完成率</th><th>整拼类型</th><th>责任人</th><th>触发时间</th><th>截止时间</th><th>完成时间</th><th>紧急标志</th><th>完成状态</th><th>及时状态</th><th>备注</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="task-dialog-backdrop" id="exceptionDetailBackdrop" hidden>
+    <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="exceptionDetailTitle">
+      <div class="task-dialog-head"><span class="task-dialog-title" id="exceptionDetailTitle">异常详情</span><button class="dialog-close" id="closeExceptionDetail" type="button" aria-label="关闭">×</button></div>
+      <div class="table-wrap">
+        <table id="exceptionDetailTable">
+          <thead><tr><th>单据编号</th><th>异常名称</th><th>异常类型</th><th>订单号</th><th>进度</th><th>异常原因</th><th>单据类型</th><th>节点归属</th><th>登记人员</th><th>最新处理人</th><th>最新处理方案</th><th>处理人员</th><th>结束提交人</th><th>结束时间</th><th>创建时间</th><th>关联任务</th><th>ETD</th><th>ETA</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tabs = [...document.querySelectorAll('.tab')];
+    const pages = [...document.querySelectorAll('.page')];
+    const toast = document.getElementById('toast');
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('show');
+      void toast.offsetWidth;
+      toast.classList.add('show');
+    }
+
+    const timelinessRoleConfigs = {
+      '客服': {
+        owners:['张伟','李娜','王强','刘芳'],
+        tasks:[
+          {type:'清关预报',total:52,completed:50,timely:47,overdueOpen:1},
+          {type:'派送预报',total:48,completed:45,timely:42,overdueOpen:2},
+          {type:'费用提交',total:50,completed:46,timely:42,overdueOpen:2}
+        ]
+      },
+      '出口操作': {
+        owners:['赵敏','陈静','周宁','孙洁'],
+        tasks:[
+          {type:'清关预报',total:61,completed:58,timely:53,overdueOpen:2},
+          {type:'派送预报',total:55,completed:51,timely:47,overdueOpen:3},
+          {type:'费用提交',total:60,completed:57,timely:52,overdueOpen:2}
+        ]
+      },
+      '进口单证': {
+        owners:['林峰','吴倩','高翔'],
+        tasks:[
+          {type:'发送清关预报',total:43,completed:40,timely:36,overdueOpen:2},
+          {type:'费用提交',total:45,completed:42,timely:38,overdueOpen:2}
+        ]
+      },
+      '进口操作': {
+        owners:['许晨','周明','徐佳'],
+        tasks:[
+          {type:'发送拖车预报',total:49,completed:46,timely:42,overdueOpen:2},
+          {type:'发送仓库预报',total:47,completed:43,timely:39,overdueOpen:3}
+        ]
+      }
+    };
+    Object.values(timelinessRoleConfigs).forEach(config => {
+      config.tasks = config.tasks.map(item => ({...item,lateCompleted:item.completed-item.timely}));
+    });
+    let currentTimelinessRole = '客服';
+    let timelinessTaskStats = timelinessRoleConfigs[currentTimelinessRole].tasks;
+
+    function taskRate(value, total) {
+      return total ? (value / total * 100).toFixed(1) : '0.0';
+    }
+
+    function summarizeTaskDetails(details) {
+      return details.reduce((result, item) => {
+        result.total += 1;
+        if (item.statusKey === 'timely' || item.statusKey === 'lateCompleted') result.completed += 1;
+        if (item.statusKey === 'timely') result.timely += 1;
+        if (item.statusKey === 'lateCompleted') result.lateCompleted += 1;
+        if (item.statusKey === 'overdueOpen') result.overdueOpen += 1;
+        return result;
+      }, {total:0,completed:0,timely:0,lateCompleted:0,overdueOpen:0});
+    }
+
+    function updateTimelinessFilterOptions() {
+      const config = timelinessRoleConfigs[currentTimelinessRole];
+      const taskType = document.getElementById('taskType');
+      const owner = document.getElementById('timelinessOwner');
+      taskType.innerHTML = '<option value="全部任务">任务类型：全部</option>' + config.tasks.map(item => `<option>${item.type}</option>`).join('');
+      owner.innerHTML = '<option value="全部人员">责任人：全部</option>' + config.owners.map(item => `<option>${item}</option>`).join('');
+    }
+
+    function filteredTimelinessDetails() {
+      const selectedTask = document.getElementById('taskType').value;
+      const selectedOwner = document.getElementById('timelinessOwner').value;
+      return timelinessTaskDetails.filter(item =>
+        (selectedTask === '全部任务' || item.type === selectedTask) &&
+        (selectedOwner === '全部人员' || item.owner === selectedOwner)
+      );
+    }
+
+    function renderTimelinessKpis() {
+      const stats = summarizeTaskDetails(filteredTimelinessDetails());
+      document.getElementById('timelinessCompletionValue').innerHTML = `${taskRate(stats.completed, stats.total)}<span class="kpi-unit">%</span>`;
+      document.getElementById('timelinessTimelyValue').innerHTML = `${taskRate(stats.timely, stats.total)}<span class="kpi-unit">%</span>`;
+      document.getElementById('timelinessLateValue').innerHTML = `${stats.lateCompleted}<span class="kpi-unit">项</span>`;
+      document.getElementById('timelinessOverdueValue').innerHTML = `${stats.overdueOpen}<span class="kpi-unit">项</span>`;
+    }
+
+    function renderTimelinessComposition() {
+      const selectedTask = document.getElementById('taskType').value;
+      const selectedOwner = document.getElementById('timelinessOwner').value;
+      const tasks = timelinessTaskStats.filter(item => selectedTask === '全部任务' || item.type === selectedTask).map(task => {
+        if (selectedOwner === '全部人员') return task;
+        return {type:task.type, ...summarizeTaskDetails(timelinessTaskDetails.filter(item => item.owner === selectedOwner && item.type === task.type))};
+      }).filter(item => item.total > 0);
+      document.getElementById('timelinessComposition').innerHTML = tasks.map(item => {
+        const timelyHeight = Number(taskRate(item.timely, item.total));
+        const lateHeight = Number(taskRate(item.lateCompleted, item.total));
+        const openHeight = Math.max(0, 100 - timelyHeight - lateHeight);
+        return `<div class="stack-item"><div class="stack" title="${item.type}：及时${item.timely}项，超时完成${item.lateCompleted}项，未完成${item.total-item.completed}项"><div class="open" style="height:${openHeight}%"></div><div class="late" style="height:${lateHeight}%"></div><div class="ok" style="height:${timelyHeight}%"></div></div><span class="stack-label" title="${item.type}">${item.type}</span></div>`;
+      }).join('');
+    }
+
+    function renderOwnerRateRows() {
+      const selectedTask = document.getElementById('taskType').value;
+      const selectedOwner = document.getElementById('timelinessOwner').value;
+      const source = timelinessTaskDetails.filter(item => selectedTask === '全部任务' || item.type === selectedTask);
+      const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
+      const owners = ownerOrder.filter(owner => (selectedOwner === '全部人员' || owner === selectedOwner) && source.some(item => item.owner === owner));
+      const groups = owners.map(owner => {
+        const stats = summarizeTaskDetails(source.filter(item => item.owner === owner));
+        const completionRate = taskRate(stats.completed, stats.total);
+        const timelyRate = taskRate(stats.timely, stats.total);
+        return `<div class="person-rate-group" data-owner="${owner}">
+          <div class="person-rate-bars">
+            <div class="person-rate-bar" style="height:${completionRate}%"><span class="person-rate-value">${completionRate}%</span></div>
+            <div class="person-rate-bar timely" style="height:${timelyRate}%"><span class="person-rate-value">${timelyRate}%</span></div>
+          </div>
+          <span class="person-rate-name">${owner}</span>
+        </div>`;
+      }).join('');
+      document.getElementById('taskRateRows').innerHTML = `<div class="person-rate-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0</span></div><div class="person-rate-plot"><div class="person-rate-grid"></div><div class="person-rate-groups">${groups}</div></div>`;
+    }
+
+    function renderPersonnelTaskTable() {
+      const selectedTask = document.getElementById('taskType').value;
+      const selectedOwner = document.getElementById('timelinessOwner').value;
+      const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
+      const rows = [];
+      ownerOrder.forEach(owner => {
+        if (selectedOwner !== '全部人员' && selectedOwner !== owner) return;
+        const taskGroups = timelinessTaskStats.filter(task => {
+          const matchesTask = selectedTask === '全部任务' || selectedTask === task.type;
+          return matchesTask;
+        }).map(task => {
+          const details = timelinessTaskDetails.filter(item => item.owner === owner && item.type === task.type);
+          return {type:task.type, ...summarizeTaskDetails(details)};
+        }).filter(item => item.total > 0);
+        taskGroups.forEach((item, index) => {
+          const completionRate = Number(taskRate(item.completed, item.total));
+          const timelyRate = Number(taskRate(item.timely, item.total));
+          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td>${item.type}</td><td class="num">${item.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td><td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td><td class="num rate warn">${item.lateCompleted}</td><td class="num rate bad">${item.overdueOpen}</td></tr>`);
+        });
+      });
+      document.querySelector('#timeTable tbody').innerHTML = rows.join('');
+    }
+
+    function buildTaskDetails() {
+      const owners = timelinessRoleConfigs[currentTimelinessRole].owners;
+      const cargoTypes = ['FCL','CONSOL','LCL'];
+      const prefixes = ['SH','NB','SZ','QD','XM'];
+      const documentTypes = ['业务委托单','清关资料单','费用确认单'];
+      const organizations = ['深圳网优达','上海网优达','宁波网优达'];
+      const completionReasons = ['对应业务节点已完成','资料补齐后完成提交','客户确认后完成提交'];
+      const details = [];
+      let serial = 1;
+      timelinessTaskStats.forEach((stat, typeIndex) => {
+        const categories = [
+          ['timely', stat.timely],
+          ['lateCompleted', stat.lateCompleted],
+          ['overdueOpen', stat.overdueOpen],
+          ['pending', stat.total - stat.completed - stat.overdueOpen]
+        ];
+        categories.forEach(([statusKey, count]) => {
+          for (let index = 0; index < count; index += 1) {
+            const day = String((serial % 7) + 1).padStart(2, '0');
+            const nextDay = String((serial % 7) + 2).padStart(2, '0');
+            const minute = String((serial * 7) % 60).padStart(2, '0');
+            const completedTime = statusKey === 'timely' ? `12-${day} 16:${minute}` : statusKey === 'lateCompleted' ? `12-${nextDay} 09:${minute}` : '-';
+            const status = {
+              timely:['已完成','status','及时','status','-'],
+              lateCompleted:['已完成','status','超时','status warn','超过截止时间完成'],
+              overdueOpen:['未完成','status bad','已超时','status bad','等待业务处理'],
+              pending:['处理中','status neutral','未到期','status neutral','-']
+            }[statusKey];
+            details.push({
+              orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}202612${String(serial).padStart(4, '0')}`,
+              type:stat.type,
+              cargo:cargoTypes[(serial + typeIndex) % cargoTypes.length],
+              owner:owners[statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length],
+              documentType:documentTypes[(serial + typeIndex) % documentTypes.length],
+              documentNo:`DOC202612${String(serial).padStart(5, '0')}`,
+              trigger:statusKey === 'timely' ? '-' : `12-${day} 09:${minute}`,
+              deadline:`12-${day} 18:00`,
+              etd:`12-${day} 20:00`,
+              atd:`12-${nextDay} 06:30`,
+              eta:`12-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
+              ata:statusKey === 'lateCompleted' && serial % 3 === 0 ? `12-${String((serial % 7) + 8).padStart(2, '0')} 13:20` : '-',
+              organization:organizations[(serial + typeIndex) % organizations.length],
+              createdAt:`12-${day} 08:${minute}`,
+              completedBy:statusKey === 'lateCompleted' ? owners[(serial + typeIndex + 1) % owners.length] : '-',
+              completionReason:statusKey === 'lateCompleted' ? completionReasons[(serial + typeIndex) % completionReasons.length] : '-',
+              completedTime,
+              emergency:serial % 9 === 0 ? '是' : '否',
+              completeText:status[0],
+              completeClass:status[1],
+              timelyText:status[2],
+              timelyClass:status[3],
+              note:status[4],
+              statusKey
+            });
+            serial += 1;
+          }
+        });
+      });
+      return details;
+    }
+
+    let timelinessTaskDetails = buildTaskDetails();
+    const taskDialogBackdrop = document.getElementById('taskDialogBackdrop');
+
+    function closeTaskDialog() {
+      taskDialogBackdrop.hidden = true;
+      document.body.classList.remove('has-dialog');
+    }
+
+    function openTaskDialog({statusKey = '', type = '', owner = '', rateView = '', ownerSummary = false}) {
+      const scopedStats = type ? timelinessTaskStats.filter(item => item.type === type) : timelinessTaskStats;
+      const dialogHead = document.getElementById('taskDialogHeadRow');
+      const dialogBody = document.querySelector('#taskDialogTable tbody');
+      const dialogSummary = document.getElementById('taskDialogSummary');
+      dialogSummary.hidden = true;
+      dialogSummary.innerHTML = '';
+      if (ownerSummary) {
+        const taskGroups = scopedStats.map(task => {
+          const details = timelinessTaskDetails.filter(item => item.owner === owner && item.type === task.type);
+          return {type:task.type, ...summarizeTaskDetails(details)};
+        }).filter(item => item.total > 0);
+        document.getElementById('taskDialogTitle').textContent = `${owner}完成情况`;
+        dialogHead.innerHTML = '<th>责任人</th><th>任务类型</th><th class="num">应完成任务</th><th class="num">完成率</th><th class="num">及时完成率</th><th class="num">超时完成</th><th class="num">超时未完成</th>';
+        dialogBody.innerHTML = taskGroups.map((item, index) => `<tr>
+          ${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td>${item.type}</td><td class="num">${item.total}</td><td class="num rate">${taskRate(item.completed, item.total)}%</td><td class="num rate">${taskRate(item.timely, item.total)}%</td><td class="num">${item.lateCompleted}</td><td class="num">${item.overdueOpen}</td>
+        </tr>`).join('');
+        taskDialogBackdrop.hidden = false;
+        document.body.classList.add('has-dialog');
+        return;
+      }
+      if (rateView === 'completion') {
+        const rateStats = owner ? scopedStats.map(task => ({type:task.type, ...summarizeTaskDetails(timelinessTaskDetails.filter(item => item.owner === owner && item.type === task.type))})).filter(item => item.total > 0) : scopedStats;
+        const summary = rateStats.reduce((result, item) => ({total:result.total + item.total, completed:result.completed + item.completed, timely:result.timely + item.timely}), {total:0,completed:0,timely:0});
+        document.getElementById('taskDialogTitle').textContent = owner ? `${owner}各任务完成率与及时完成率` : '各任务完成率与及时完成率';
+        dialogSummary.innerHTML = [
+          ['应完成任务', `${summary.total}项`],
+          ['已完成任务', `${summary.completed}项`],
+          ['完成率', `${taskRate(summary.completed, summary.total)}%`],
+          ['及时完成率', `${taskRate(summary.timely, summary.total)}%`]
+        ].map(([label, value]) => `<div class="task-summary-item"><span>${label}</span><strong>${value}</strong></div>`).join('');
+        dialogSummary.hidden = false;
+        dialogHead.innerHTML = '<th>任务名称</th><th class="num">应完成任务</th><th class="num">已完成任务</th><th class="num">完成率</th><th class="num">及时完成任务</th><th class="num">及时完成率</th><th class="num">超时完成</th><th class="num">超时未完成</th>';
+        dialogBody.innerHTML = rateStats.map(item => `<tr>
+          <td>${item.type}</td><td class="num">${item.total}</td><td class="num">${item.completed}</td><td class="num rate">${taskRate(item.completed, item.total)}%</td><td class="num">${item.timely}</td><td class="num rate">${taskRate(item.timely, item.total)}%</td><td class="num">${item.lateCompleted}</td><td class="num">${item.overdueOpen}</td>
+        </tr>`).join('');
+        taskDialogBackdrop.hidden = false;
+        document.body.classList.add('has-dialog');
+        return;
+      }
+      const rows = timelinessTaskDetails.filter(item => (!statusKey || item.statusKey === statusKey) && (!type || item.type === type) && (!owner || item.owner === owner));
+      const title = statusKey === 'lateCompleted' ? '超时完成任务详情' : '超时未完成任务详情';
+      document.getElementById('taskDialogTitle').textContent = title;
+      if (statusKey === 'lateCompleted') {
+        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>截止时间</th><th>ETD</th><th>ATD</th><th>ETA</th><th>ATA</th><th>整拼类型</th><th>所属组织</th><th>创建时间</th><th>完成提交人</th><th>完成原因</th><th>完成时间</th>';
+        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.deadline}</td><td>${item.etd}</td><td>${item.atd}</td><td>${item.eta}</td><td>${item.ata}</td><td>${item.cargo}</td><td>${item.organization}</td><td>${item.createdAt}</td><td>${item.completedBy}</td><td>${item.completionReason}</td><td>${item.completedTime}</td></tr>`).join('');
+      } else {
+        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>截止时间</th><th>ETD</th><th>ATD</th><th>ETA</th><th>ATA</th><th>整拼类型</th><th>所属组织</th><th>创建时间</th>';
+        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.deadline}</td><td>${item.etd}</td><td>${item.atd}</td><td>${item.eta}</td><td>${item.ata}</td><td>${item.cargo}</td><td>${item.organization}</td><td>${item.createdAt}</td></tr>`).join('');
+      }
+      taskDialogBackdrop.hidden = false;
+      document.body.classList.add('has-dialog');
+    }
+
+    updateTimelinessFilterOptions();
+    renderOwnerRateRows();
+    renderPersonnelTaskTable();
+    renderTimelinessKpis();
+    renderTimelinessComposition();
+    document.querySelectorAll('[data-rate-view]').forEach(button => button.addEventListener('click', () => {
+      const task = document.getElementById('taskType').value;
+      const owner = document.getElementById('timelinessOwner').value;
+      openTaskDialog({rateView:button.dataset.rateView, type:task === '全部任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
+    }));
+    document.querySelectorAll('[data-task-status]').forEach(button => button.addEventListener('click', () => {
+      const task = document.getElementById('taskType').value;
+      const owner = document.getElementById('timelinessOwner').value;
+      openTaskDialog({statusKey:button.dataset.taskStatus, type:task === '全部任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
+    }));
+    document.getElementById('closeTaskDialog').addEventListener('click', closeTaskDialog);
+    taskDialogBackdrop.addEventListener('click', event => { if (event.target === taskDialogBackdrop) closeTaskDialog(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !taskDialogBackdrop.hidden) closeTaskDialog(); });
+
+    const exceptionOwnerPlans = [
+      {owner:'张伟',open:5,closed:2,overdue:2,newCount:3},
+      {owner:'李娜',open:4,closed:2,overdue:1,newCount:3},
+      {owner:'王强',open:3,closed:2,overdue:1,newCount:2},
+      {owner:'赵敏',open:3,closed:2,overdue:1,newCount:2},
+      {owner:'陈静',open:3,closed:1,overdue:0,newCount:2}
+    ];
+
+    function buildExceptionDetails() {
+      const types = ['舱位延误','拖车异常','查验','派送延误','费用差异'];
+      const reasons = ['供应商','客户资料','海关查验','操作遗漏'];
+      const documentTypes = ['业务委托单','报关资料单','费用确认单'];
+      const nodes = ['客服','出口操作','进口单证','进口操作'];
+      const solutions = ['等待供应商反馈','已联系客户补充资料','已提交替代处理方案','等待业务节点确认'];
+      const tasks = ['清关预报','派送预报','费用提交','发送拖车预报'];
+      const rows = [];
+      let serial = 1;
+      exceptionOwnerPlans.forEach((plan, ownerIndex) => {
+        for (let index = 0; index < plan.open + plan.closed; index += 1) {
+          const closed = index >= plan.open;
+          const overdue = !closed && index < plan.overdue;
+          const type = types[(serial + ownerIndex) % types.length];
+          const day = String(7 + (serial % 7)).padStart(2, '0');
+          const endDay = String(8 + (serial % 6)).padStart(2, '0');
+          const progress = closed ? '已结束' : overdue ? '待处理' : index % 2 === 0 ? '待处理' : '处理中';
+          rows.push({
+            documentNo:`DOC202612${String(serial).padStart(5, '0')}`,
+            exceptionName:`${type}异常跟进`,
+            type,
+            orderNo:`${['SH','NB','SZ','QD','XM'][serial % 5]}202612${String(serial).padStart(5, '0')}`,
+            progress,
+            progressClass:closed ? 'status' : overdue ? 'status warn' : progress === '待处理' ? 'status warn' : 'status neutral',
+            reason:reasons[(serial + ownerIndex) % reasons.length],
+            documentType:documentTypes[(serial + ownerIndex) % documentTypes.length],
+            node:nodes[(serial + ownerIndex) % nodes.length],
+            registrar:exceptionOwnerPlans[(ownerIndex + 1) % exceptionOwnerPlans.length].owner,
+            latestHandler:plan.owner,
+            latestSolution:solutions[(serial + ownerIndex) % solutions.length],
+            handler:plan.owner,
+            endSubmitter:closed ? exceptionOwnerPlans[(ownerIndex + 2) % exceptionOwnerPlans.length].owner : '-',
+            endTime:closed ? `12-${endDay} 16:${String((serial * 7) % 60).padStart(2, '0')}` : '-',
+            createdTime:`12-${day} 09:${String((serial * 5) % 60).padStart(2, '0')}`,
+            linkedTask:tasks[(serial + ownerIndex) % tasks.length],
+            etd:`12-${day} 18:00`,
+            eta:`12-${String(15 + (serial % 8)).padStart(2, '0')} 09:00`,
+            overdue,
+            unprocessed:!closed,
+            newThisWeek:index < plan.newCount,
+            closedThisWeek:closed
+          });
+          serial += 1;
+        }
+      });
+      return rows;
+    }
+
+    const exceptionDetails = buildExceptionDetails();
+    const exceptionDetailBackdrop = document.getElementById('exceptionDetailBackdrop');
+
+    function closeExceptionDetail() {
+      exceptionDetailBackdrop.hidden = true;
+      document.body.classList.remove('has-dialog');
+    }
+
+    function openExceptionDetail(view = '', owner = '') {
+      const titles = {overdue:'已超时异常详情',unprocessed:'未处理异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
+      const rows = owner ? exceptionDetails.filter(item => item.handler === owner) : exceptionDetails.filter(item => item[view]);
+      document.getElementById('exceptionDetailTitle').textContent = owner ? `${owner}异常任务详情` : titles[view];
+      document.querySelector('#exceptionDetailTable tbody').innerHTML = rows.map(item => `<tr>
+        <td>${item.documentNo}</td><td>${item.exceptionName}</td><td>${item.type}</td><td>${item.orderNo}</td><td><span class="${item.progressClass}">${item.progress}</span></td><td>${item.reason}</td><td>${item.documentType}</td><td>${item.node}</td><td>${item.registrar}</td><td>${item.latestHandler}</td><td>${item.latestSolution}</td><td>${item.handler}</td><td>${item.endSubmitter}</td><td>${item.endTime}</td><td>${item.createdTime}</td><td>${item.linkedTask}</td><td>${item.etd}</td><td>${item.eta}</td>
+      </tr>`).join('');
+      exceptionDetailBackdrop.hidden = false;
+      document.body.classList.add('has-dialog');
+    }
+
+    document.querySelectorAll('[data-exception-view]').forEach(button => button.addEventListener('click', () => openExceptionDetail(button.dataset.exceptionView)));
+    document.querySelectorAll('[data-exception-owner]').forEach(button => button.addEventListener('click', () => openExceptionDetail('', button.dataset.exceptionOwner)));
+    document.getElementById('closeExceptionDetail').addEventListener('click', closeExceptionDetail);
+    exceptionDetailBackdrop.addEventListener('click', event => { if (event.target === exceptionDetailBackdrop) closeExceptionDetail(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !exceptionDetailBackdrop.hidden) closeExceptionDetail(); });
+
+    const exceptionDatePopover = document.getElementById('exceptionDatePopover');
+    const exceptionRangeTrigger = document.getElementById('exceptionRangeTrigger');
+
+    function applyExceptionTimeMode(mode, notify = true) {
+      document.querySelectorAll('#exceptionTimeMode button').forEach(button => button.classList.toggle('active', button.dataset.exceptionMode === mode));
+      exceptionRangeTrigger.textContent = '时间起止';
+      exceptionRangeTrigger.classList.remove('has-value');
+      exceptionDatePopover.classList.remove('show');
+      if (notify) showToast(`已切换至${{today:'今天',7:'未来7天',15:'未来15天'}[mode]}`);
+    }
+
+    document.querySelectorAll('#exceptionTimeMode button[data-exception-mode]').forEach(button => button.addEventListener('click', () => applyExceptionTimeMode(button.dataset.exceptionMode)));
+    exceptionRangeTrigger.addEventListener('click', () => exceptionDatePopover.classList.toggle('show'));
+    document.getElementById('exceptionCustomTimeButton').addEventListener('click', () => exceptionDatePopover.classList.toggle('show'));
+    document.getElementById('exceptionApplyRange').addEventListener('click', () => {
+      const startValue = document.getElementById('exceptionCustomStart').value;
+      const endValue = document.getElementById('exceptionCustomEnd').value;
+      if (!startValue || !endValue || endValue < startValue) {
+        showToast('请选择有效的起止日期');
+        return;
+      }
+      document.querySelectorAll('#exceptionTimeMode button').forEach(button => button.classList.remove('active'));
+      document.getElementById('exceptionCustomTimeButton').classList.add('active');
+      exceptionRangeTrigger.textContent = `${startValue.slice(5).replace('-', '/')}-${endValue.slice(5).replace('-', '/')}`;
+      exceptionRangeTrigger.classList.add('has-value');
+      exceptionDatePopover.classList.remove('show');
+      showToast('自定义时间已应用');
+    });
+
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(item => item.classList.toggle('active', item === tab));
+      pages.forEach(page => page.classList.toggle('active', page.id === tab.dataset.page));
+    }));
+
+    document.querySelectorAll('.reset-btn').forEach(button => button.addEventListener('click', () => {
+      const box = button.closest('.filters');
+      box.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+      box.querySelectorAll('input:not([type="date"])').forEach(input => input.value = '');
+      if (box.closest('#workload')) {
+        document.getElementById('customStart').value = '';
+        document.getElementById('customEnd').value = '';
+        document.getElementById('rangeTrigger').textContent = '时间起止';
+        document.getElementById('rangeTrigger').classList.remove('has-value');
+        document.getElementById('datePopover').classList.remove('show');
+        updateRoleFilters();
+        applyWorkMode('today', false);
+      }
+      if (box.closest('#timeliness')) applyTimelinessFilters();
+      if (box.closest('#exception')) {
+        box.querySelectorAll('input[type="date"]').forEach(input => { input.value = ''; });
+        applyExceptionTimeMode('today', false);
+      }
+      showToast('筛选条件已重置');
+    }));
+
+    const modeData = { today:{ label:'今天', factor:1 }, 7:{ label:'未来7天', factor:.61 }, 15:{ label:'未来15天', factor:1.23 } };
+    const roleConfigs = {
+      '客服': {
+        scale:1, ticketTypes:['fcl','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'feu', typeIndex:0, showServiceChart:true, serviceTickets:267, serviceShares:[56,23,21],
+        organizations:['上海客服组','宁波客服组','深圳客服组','客服组'],
+        kpis:[['总订单数量',267,'单',{fcl:132,lcl:135},0],['总箱量',298,'FEU',null,1],['总体积',1315,'CBM',null,3]],
+        detailLabel:'客服', detailCounts:[['total','订单总数'],['fcl','FCL总数'],['lcl','LCL总数']]
+      },
+      '出口单证': {
+        scale:.81, ticketTypes:['lcl'], metrics:['cbm','tickets'], defaultMetric:'cbm', typeIndex:3, showServiceChart:true, serviceTickets:109, serviceShares:[48,31,21],
+        organizations:['上海客服组','深圳客服组','深圳拼箱组','宁波拼箱组','上海拼箱组'],
+        kpis:[['LCL订单数量',109,'单',null,0],['总体积',1065.15,'CBM',null,3]],
+        detailLabel:'出口单证', detailCounts:[['lcl','LCL总数']]
+      },
+      '出口操作（拼箱）': {
+        scale:.86, ticketTypes:['consol'], metrics:['feu','tickets'], defaultMetric:'feu', typeIndex:2, showServiceChart:true, serviceTickets:43, serviceShares:[47,30,23],
+        organizations:['深圳拼箱组','宁波拼箱组','上海拼箱组'],
+        kpis:[['订单数量',43,'单',null,0],['总箱量',256.3,'FEU',null,1]],
+        detailLabel:'出口操作（拼箱）', detailCounts:[['consol','Consol总数']]
+      },
+      '出口操作（整箱）': {
+        scale:1, ticketTypes:['fcl'], metrics:['feu','tickets'], defaultMetric:'feu', typeIndex:1, showServiceChart:true, serviceTickets:132, serviceShares:[52,27,21],
+        organizations:['深圳拼箱组','宁波拼箱组','整箱操作组','派送操作组','海外操作组'],
+        kpis:[['订单数量',132,'单',null,0],['总箱量',298,'FEU',null,1]],
+        detailLabel:'出口操作（整箱）', detailCounts:[['fcl','FCL总数']]
+      },
+      '进口单证': {
+        scale:.68, ticketTypes:['fcl','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'feu', typeIndex:0, showServiceChart:true, serviceTickets:182, serviceShares:[51,27,22],
+        organizations:['整箱操作组','文件操作组','派送操作组','海外操作组','深圳拼箱组'],
+        kpis:[['总订单数量',182,'单',{fcl:90,lcl:92},0],['总箱量',202.6,'FEU',null,1],['总体积',894.2,'CBM',null,3]],
+        detailLabel:'进口单证', detailCounts:[['total','订单总数'],['fcl','FCL总数'],['lcl','LCL总数']]
+      },
+      '进口操作': {
+        scale:.74, ticketTypes:['fcl','consol','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'feu', typeIndex:0, showServiceChart:true, serviceTickets:235, serviceShares:[44,29,27],
+        organizations:['宁波客服组','宁波拼箱组','整箱操作组','派送操作组','海外操作组','深圳拼箱组'],
+        kpis:[['总订单数量',235,'单',{fcl:98,consol:37,lcl:100},0],['总箱量',220.5,'FEU',null,1],['总体积',973.1,'CBM',null,3]],
+        detailLabel:'进口操作', detailCounts:[['total','订单总数'],['fcl','FCL总数'],['lcl','LCL总数'],['consol','Consol总数']]
+      }
+    };
+    const baseEmployeeData = [
+      {name:'张伟',feu:46,cbm:120,fclTickets:18,consolTickets:3,lclTickets:13},{name:'李娜',feu:39,cbm:168,fclTickets:11,consolTickets:5,lclTickets:18},{name:'王强',feu:34,cbm:94,fclTickets:16,consolTickets:4,lclTickets:11},
+      {name:'赵敏',feu:29,cbm:142,fclTickets:14,consolTickets:4,lclTickets:11},{name:'陈静',feu:24,cbm:116,fclTickets:9,consolTickets:4,lclTickets:14},{name:'刘芳',feu:22,cbm:86,fclTickets:12,consolTickets:4,lclTickets:9},
+      {name:'周宁',feu:20,cbm:132,fclTickets:8,consolTickets:4,lclTickets:11},{name:'孙洁',feu:18,cbm:78,fclTickets:10,consolTickets:4,lclTickets:8},{name:'林峰',feu:17,cbm:105,fclTickets:7,consolTickets:4,lclTickets:9},
+      {name:'吴倩',feu:15,cbm:72,fclTickets:8,consolTickets:4,lclTickets:7},{name:'高翔',feu:13,cbm:64,fclTickets:6,consolTickets:3,lclTickets:7},{name:'许晨',feu:11,cbm:58,fclTickets:5,consolTickets:3,lclTickets:7},
+      {name:'未分配员工',feu:10,cbm:80,fclTickets:8,consolTickets:4,lclTickets:10}
+    ];
+    const workGroupData = [
+      {employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'CAJW07',shipping:'F',fcl:30,consol:12,lcl:25},
+      {employee:'刘芳',code:'CN0018',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'CAJW07',shipping:'C',fcl:30,consol:11,lcl:25},
+      {employee:'刘芳',code:'ZYWL',origin:'YANTIAN',delivery:'VANCOUVER, BC',destination:'CATOR',shipping:'CO',fcl:18,consol:8,lcl:12},
+      {employee:'刘芳',code:'ZYWL',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:14,consol:6,lcl:10},
+      {employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'HOUSTON, TX',destination:'CAJW07',shipping:'F',fcl:24,consol:10,lcl:22},
+      {employee:'周明',code:'VS0001',origin:'SHANGHAI',delivery:'LOS ANGELES, CA',destination:'USLAX',shipping:'C',fcl:17,consol:9,lcl:15},
+      {employee:'周明',code:'AX0032',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'CO',fcl:12,consol:7,lcl:11},
+      {employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:26,consol:12,lcl:20},
+      {employee:'陈静',code:'HTGJ',origin:'XIAMEN',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:21,consol:10,lcl:18},
+      {employee:'陈静',code:'DFMY',origin:'NINGBO',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'C',fcl:19,consol:8,lcl:17},
+      {employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'F',fcl:20,consol:9,lcl:18},
+      {employee:'赵敏',code:'ANWL',origin:'TIANJIN',delivery:'CHICAGO, IL',destination:'USCHI',shipping:'CO',fcl:16,consol:7,lcl:14},
+      {employee:'未分配员工',code:'-',origin:'-',delivery:'-',destination:'-',shipping:'-',fcl:18,consol:9,lcl:33}
+    ];
+    let currentRole = '客服';
+    let currentMetric = 'feu';
+    let currentTimeFactor = 1;
+    const datePopover = document.getElementById('datePopover');
+    const rangeTrigger = document.getElementById('rangeTrigger');
+
+    function roleEmployeeData() {
+      const config = roleConfigs[currentRole];
+      return baseEmployeeData.map(item => {
+        const factor = config.scale * currentTimeFactor;
+        return {
+          name:item.name,
+          feu:Math.max(0, Math.round(item.feu * factor)),
+          cbm:Math.max(0, Math.round(item.cbm * factor)),
+          fclTickets:config.ticketTypes.includes('fcl') ? Math.max(0, Math.round(item.fclTickets * factor)) : 0,
+          consolTickets:config.ticketTypes.includes('consol') ? Math.max(0, Math.round(item.consolTickets * factor)) : 0,
+          lclTickets:config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0
+        };
+      }).sort((a, b) => (b.fclTickets + b.consolTickets + b.lclTickets) - (a.fclTickets + a.consolTickets + a.lclTickets));
+    }
+    function formatMetric(value, precision = 0) {
+      return Number(value).toLocaleString('zh-CN', { minimumFractionDigits:precision, maximumFractionDigits:precision });
+    }
+    function updateRoleFilters() {
+      const config = roleConfigs[currentRole];
+      const organizationSelect = document.getElementById('organizationSelect');
+      organizationSelect.innerHTML = `<option>所属组织：全部</option>${config.organizations.map(name => `<option>${name}</option>`).join('')}`;
+      document.getElementById('cargoTypeSelect').selectedIndex = config.typeIndex;
+    }
+    function renderRoleView() {
+      const config = roleConfigs[currentRole];
+      const kpiWrap = document.getElementById('roleKpis');
+      kpiWrap.classList.remove('count-1', 'count-2', 'count-3');
+      kpiWrap.classList.add(`count-${config.kpis.length}`);
+      [0,1,2].forEach(index => {
+        const card = document.getElementById(`roleKpi${index+1}`);
+        const kpi = config.kpis[index];
+        card.hidden = !kpi;
+        if (!kpi) return;
+        document.getElementById(`roleKpiLabel${index+1}`).textContent = kpi[0];
+        document.getElementById(`roleKpiValue${index+1}`).innerHTML = `${formatMetric(kpi[1] * currentTimeFactor, kpi[4] || 0)}<span class="kpi-unit">${kpi[2]}</span>`;
+        const breakdown = document.getElementById(`roleKpiBreakdown${index+1}`);
+        const breakdownItems = kpi[3] ? [
+          kpi[3].fcl == null ? '' : `FCL ${Math.round(kpi[3].fcl * currentTimeFactor)}单`,
+          kpi[3].consol == null ? '' : `Consol ${Math.round(kpi[3].consol * currentTimeFactor)}单`,
+          kpi[3].lcl == null ? '' : `LCL ${Math.round(kpi[3].lcl * currentTimeFactor)}单`
+        ].filter(Boolean) : [];
+        breakdown.textContent = breakdownItems.join('  /  ');
+        breakdown.hidden = !kpi[3];
+      });
+      document.getElementById('serviceTotal').textContent = Math.round(config.serviceTickets * currentTimeFactor).toLocaleString('zh-CN');
+      document.getElementById('serviceChartPanel').hidden = !config.showServiceChart;
+      document.getElementById('dashboardCharts').classList.toggle('single', !config.showServiceChart);
+      if (config.showServiceChart) {
+        const [share1, share2, share3] = config.serviceShares;
+        document.getElementById('serviceShare1').textContent = `${share1}%`;
+        document.getElementById('serviceShare2').textContent = `${share2}%`;
+        document.getElementById('serviceShare3').textContent = `${share3}%`;
+        document.getElementById('serviceDonut').style.background = `conic-gradient(var(--chart-1) 0 ${share1}%, var(--chart-3) ${share1}% ${share1 + share2}%, var(--chart-2) ${share1 + share2}% 100%)`;
+      }
+      document.querySelectorAll('#chartMetric button').forEach(button => {
+        button.hidden = !config.metrics.includes(button.dataset.metric);
+      });
+      if (!config.metrics.includes(currentMetric)) currentMetric = config.defaultMetric;
+      document.querySelectorAll('#chartMetric button').forEach(button => button.classList.toggle('active', button.dataset.metric === currentMetric));
+      renderWorkGroupTable();
+      renderEmployeeChart(currentMetric);
+    }
+    function renderWorkGroupTable() {
+      const config = roleConfigs[currentRole];
+      const factor = config.scale * currentTimeFactor;
+      const table = document.getElementById('workTable');
+      table.querySelector('thead').innerHTML = `<tr><th>${config.detailLabel}</th><th>助记码</th><th>起运港</th><th>交货地</th><th>最终目的地</th><th>出运标识</th>${config.detailCounts.map(([, label]) => `<th class="num">${label}</th>`).join('')}</tr>`;
+      const employeeRowSpans = workGroupData.map((item, index) => {
+        if (index > 0 && workGroupData[index - 1].employee === item.employee) return 0;
+        let span = 1;
+        while (workGroupData[index + span]?.employee === item.employee) span += 1;
+        return span;
+      });
+      table.querySelector('tbody').innerHTML = workGroupData.map((item, index) => {
+        const counts = config.detailCounts.map(([key]) => {
+          const value = key === 'total' ? config.ticketTypes.reduce((sum, type) => sum + item[type], 0) : item[key];
+          return `<td class="num">${Math.round(value * factor)}</td>`;
+        }).join('');
+        const employeeCell = employeeRowSpans[index] ? `<td class="group-cell" rowspan="${employeeRowSpans[index]}">${item.employee}</td>` : '';
+        return `<tr>${employeeCell}<td>${item.code}</td><td>${item.origin}</td><td>${item.delivery}</td><td>${item.destination}</td><td>${item.shipping}</td>${counts}</tr>`;
+      }).join('');
+    }
+    function applyWorkMode(mode, notify = true) {
+      const buttons = [...document.querySelectorAll('#workMode button')];
+      buttons.forEach(item => item.classList.toggle('active', item.dataset.mode === mode));
+      rangeTrigger.textContent = '时间起止';
+      rangeTrigger.classList.remove('has-value');
+      datePopover.classList.remove('show');
+      const data = modeData[mode];
+      currentTimeFactor = data.factor;
+      renderRoleView();
+      if (notify) showToast(`已切换至${data.label}`);
+    }
+    document.querySelectorAll('#workMode button[data-mode]').forEach(button => button.addEventListener('click', () => applyWorkMode(button.dataset.mode)));
+    rangeTrigger.addEventListener('click', () => datePopover.classList.toggle('show'));
+    document.getElementById('customTimeButton').addEventListener('click', () => datePopover.classList.toggle('show'));
+    document.getElementById('applyRange').addEventListener('click', () => {
+      const startValue = document.getElementById('customStart').value;
+      const endValue = document.getElementById('customEnd').value;
+      if (!startValue || !endValue || endValue < startValue) {
+        showToast('请选择有效的起止日期');
+        return;
+      }
+      const start = new Date(`${startValue}T00:00:00`);
+      const end = new Date(`${endValue}T00:00:00`);
+      const days = Math.max(1, Math.round((end - start) / 86400000) + 1);
+      document.querySelectorAll('#workMode button').forEach(button => button.classList.remove('active'));
+      document.getElementById('customTimeButton').classList.add('active');
+      rangeTrigger.textContent = `${startValue.slice(5).replace('-', '/')}-${endValue.slice(5).replace('-', '/')}`;
+      rangeTrigger.classList.add('has-value');
+      datePopover.classList.remove('show');
+      currentTimeFactor = Math.max(.2, days / 7 * .61);
+      renderRoleView();
+      showToast('自定义时间已应用');
+    });
+    document.getElementById('workQuery').addEventListener('click', () => {
+      const mode = document.querySelector('#workMode button.active')?.dataset.mode;
+      if (mode) applyWorkMode(mode, false);
+      showToast('查询条件已应用');
+    });
+
+    function renderEmployeeChart(metric) {
+      const employeeData = roleEmployeeData();
+      const expanded = Boolean(document.getElementById('employeeChart').closest('.is-expanded'));
+      const maxBarHeight = expanded ? Math.max(320, window.innerHeight - 165) : 176;
+      const ticketMode = metric === 'tickets';
+      const ticketLegend = document.getElementById('ticketLegend');
+      ticketLegend.classList.toggle('show', ticketMode);
+      const ticketTypes = roleConfigs[currentRole].ticketTypes;
+      ticketLegend.querySelectorAll('[data-ticket-type]').forEach(item => item.hidden = !ticketTypes.includes(item.dataset.ticketType));
+      const values = employeeData.map(item => ticketMode ? item.fclTickets + item.consolTickets + item.lclTickets : item[metric]);
+      const max = Math.max(1, ...values);
+      const unit = { feu:'FEU', cbm:'CBM' }[metric];
+      const colors = ['#5470c6','#91cc75','#fac858'];
+      document.getElementById('employeeChart').innerHTML = employeeData.map((item, index) => {
+        if (ticketMode) {
+          const total = item.fclTickets + item.consolTickets + item.lclTickets;
+          const height = Math.max(40, Math.round(total / max * maxBarHeight));
+          const segment = (type, count) => count ? `<div class="vbar-segment ${type}" style="height:${Math.round(height * count / total)}px" title="${type === 'consol' ? 'CONSOL' : type.toUpperCase()} ${count}票">${count}</div>` : '';
+          return `<div class="vbar-item"><div class="vbar-area"><div class="vbar-stack" style="height:${height}px"><span class="vbar-total">总${total}票</span>${segment('lcl', item.lclTickets)}${segment('consol', item.consolTickets)}${segment('fcl', item.fclTickets)}</div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
+        }
+        const height = Math.max(8, Math.round(item[metric] / max * maxBarHeight));
+        return `<div class="vbar-item"><div class="vbar-area"><div class="vbar" style="height:${height}px;background:${colors[index % 3]}"><span class="vbar-value">${item[metric]}${unit}</span></div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
+      }).join('');
+    }
+    document.querySelectorAll('#chartMetric button').forEach(button => button.addEventListener('click', () => {
+      currentMetric = button.dataset.metric;
+      document.querySelectorAll('#chartMetric button').forEach(item => item.classList.toggle('active', item === button));
+      renderEmployeeChart(currentMetric);
+    }));
+    document.querySelectorAll('#roleTabs .role-tab').forEach(button => button.addEventListener('click', () => {
+      currentRole = button.dataset.role;
+      currentMetric = roleConfigs[currentRole].defaultMetric;
+      document.querySelectorAll('#roleTabs .role-tab').forEach(item => item.classList.toggle('active', item === button));
+      updateRoleFilters();
+      renderRoleView();
+      showToast(`已切换至${currentRole}`);
+    }));
+    updateRoleFilters();
+    renderRoleView();
+
+    function closeExpanded() {
+      const panel = document.querySelector('.panel.is-expanded');
+      if (!panel) return;
+      const isChart = Boolean(panel.querySelector('#employeeChart'));
+      panel.classList.remove('is-expanded');
+      const button = panel.querySelector('.expand-btn');
+      if (button) button.textContent = '⛶';
+      document.body.classList.remove('has-expanded');
+      if (isChart) renderEmployeeChart(currentMetric);
+    }
+    function wireExpand(buttonId) {
+      const button = document.getElementById(buttonId);
+      button.addEventListener('click', () => {
+        const panel = button.closest('.panel');
+        if (panel.classList.contains('is-expanded')) {
+          closeExpanded();
+          return;
+        }
+        closeExpanded();
+        panel.classList.add('is-expanded');
+        button.textContent = '×';
+        document.body.classList.add('has-expanded');
+        if (buttonId === 'expandChart') renderEmployeeChart(currentMetric);
+      });
+    }
+    wireExpand('expandChart');
+    wireExpand('expandTable');
+    wireExpand('expandTaskMetrics');
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeExpanded(); });
+
+    document.querySelectorAll('.table-search').forEach(input => input.addEventListener('input', () => {
+      if (input.dataset.target === 'timeTable') {
+        applyTimelinessFilters();
+        return;
+      }
+      const term = input.value.trim().toLowerCase();
+      document.querySelectorAll(`#${input.dataset.target} tbody tr`).forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+      });
+    }));
+
+    function applyTimelinessFilters() {
+      renderOwnerRateRows();
+      renderPersonnelTaskTable();
+      renderTimelinessKpis();
+      renderTimelinessComposition();
+    }
+
+    document.getElementById('taskType').addEventListener('change', applyTimelinessFilters);
+    document.getElementById('timelinessOwner').addEventListener('change', applyTimelinessFilters);
+    document.getElementById('timelinessQuery').addEventListener('click', () => {
+      applyTimelinessFilters();
+      showToast('查询条件已应用');
+    });
+    document.getElementById('exceptionQuery').addEventListener('click', () => showToast('查询条件已应用'));
+    document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(button => button.addEventListener('click', () => {
+      currentTimelinessRole = button.dataset.timelinessRole;
+      timelinessTaskStats = timelinessRoleConfigs[currentTimelinessRole].tasks;
+      timelinessTaskDetails = buildTaskDetails();
+      document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(item => item.classList.toggle('active', item === button));
+      updateTimelinessFilterOptions();
+      applyTimelinessFilters();
+      showToast(`已切换至${currentTimelinessRole}`);
+    }));
+
+  </script>
+</body>
+</html>
