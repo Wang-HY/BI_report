@@ -340,6 +340,26 @@
     .dimension-switch label:last-child { border-right: 0; }
     .dimension-switch input { position: absolute; opacity: 0; pointer-events: none; }
     .dimension-switch label.active { color: #fff; background: var(--navy); }
+    .work-dimension-toolbar {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+    .work-dimension-label { color: #536075; font-size: 12px; font-weight: 600; }
+    .work-dimension-select { width: 142px; height: 32px; border: 1px solid #c6d2e1; border-radius: 4px; background: #fff; color: var(--ink); padding: 0 8px; }
+    .work-dimension-list { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .work-dimension-chip { display: inline-flex; align-items: center; height: 30px; border: 1px solid #bfd2ea; border-radius: 4px; background: #eef5ff; color: #294b78; overflow: hidden; }
+    .work-dimension-order { min-width: 24px; height: 100%; display: grid; place-items: center; background: #dcecff; color: var(--navy); font-size: 11px; font-weight: 700; }
+    .work-dimension-name { padding: 0 8px; font-size: 12px; font-weight: 600; }
+    .work-dimension-chip button { width: 25px; height: 100%; padding: 0; border: 0; border-left: 1px solid #c9daee; background: transparent; color: #5a6f8d; }
+    .work-dimension-chip button:hover { background: #dcecff; color: var(--navy); }
+    .work-dimension-chip button:disabled { color: #b6c0cd; background: transparent; cursor: default; }
+    .empty-cell { height: 120px; color: var(--muted); text-align: center; }
     .month-table th { text-align: center; }
     .month-table td { text-align: right; }
     .month-table td:first-child, .month-table td:nth-child(2), .month-table th:first-child, .month-table th:nth-child(2) { text-align: left; }
@@ -359,7 +379,7 @@
       border-bottom: 1px solid var(--line);
     }
     td { height: 44px; padding: 0 13px; border-bottom: 1px solid #edf0f3; }
-    #workTable .group-cell, #timeTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
+    #workTable .group-cell, #timeTable .group-cell, #exceptionPersonTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
     tbody tr:hover { background: #f7fbfd; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .rate { font-weight: 700; color: var(--green); }
@@ -461,6 +481,9 @@
     .dialog-close:hover { background: #f2f5f8; }
     .task-dialog-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #f8fafc; }
     .task-dialog-summary[hidden] { display: none; }
+    .dialog-filter-bar { min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .dialog-filter-bar label { color: #536075; font-size: 12px; font-weight: 600; }
+    .dialog-filter-bar select { width: 150px; height: 32px; border: 1px solid #c6d2e1; border-radius: 4px; background: #fff; padding: 0 8px; color: var(--ink); }
     .task-summary-item { min-height: 72px; display: grid; align-content: center; gap: 5px; padding: 10px 18px; border-right: 1px solid var(--line); }
     .task-summary-item:last-child { border-right: 0; }
     .task-summary-item span { color: var(--muted); font-size: 12px; }
@@ -567,7 +590,7 @@
             </div>
             <div class="date-popover" id="datePopover"><input type="date" id="customStart"><span>至</span><input type="date" id="customEnd"><button type="button" id="applyRange">确定</button></div>
           </div>
-          <div class="quick-period" id="workMode"><button class="active" data-mode="today">今天</button><button data-mode="7">未来7天</button><button data-mode="15">未来15天</button><button type="button" id="customTimeButton">自定义时间</button></div>
+          <div class="quick-period" id="workMode"><button class="active" data-mode="year">本年</button><button data-mode="today">今天</button><button data-mode="7">未来7天</button><button data-mode="15">未来15天</button><button type="button" id="customTimeButton">自定义时间</button></div>
           <div class="field"><label>整拼类型</label><select class="filter-select" id="cargoTypeSelect"><option>整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
           <div class="field"><label>所属组织</label><select class="filter-select" id="organizationSelect"><option>所属组织：全部</option></select></div>
           <div class="field"><label>服务类型</label><select class="filter-select" id="serviceTypeSelect"><option>服务类型：全部</option><option>全程服务</option><option>前端服务</option><option>后端服务</option><option>其他服务</option></select></div>
@@ -605,15 +628,15 @@
             <span class="panel-title">业务量明细</span>
             <div class="table-tools"><button class="expand-btn" id="expandTable" type="button" title="全屏查看列表" aria-label="全屏查看列表">⛶</button></div>
           </div>
+          <div class="work-dimension-toolbar">
+            <span class="work-dimension-label">统计维度</span>
+            <select class="work-dimension-select" id="workDimensionSelect" aria-label="添加统计维度"></select>
+            <div class="work-dimension-list" id="workDimensionList"></div>
+          </div>
           <div class="table-wrap" id="employeeView">
             <table id="workTable">
-              <thead><tr><th>客服</th><th>助记码</th><th>起运港</th><th>交货地</th><th>最终目的地</th><th>出运标识</th><th class="num">订单总数</th><th class="num">FCL总数</th><th class="num">LCL总数</th></tr></thead>
-              <tbody>
-                <tr><td class="group-cell" rowspan="3">刘芳</td><td>CN0018</td><td>SHANGHAI</td><td>LONG BEACH, CA</td><td>CAJW07</td><td>F</td><td class="num">55</td><td class="num">30</td><td class="num">25</td></tr>
-                <tr><td>CN0018</td><td>NINGBO</td><td>HOUSTON, TX</td><td>CAJW07</td><td>C</td><td class="num">55</td><td class="num">30</td><td class="num">25</td></tr>
-                <tr><td>ZYWL</td><td>YANTIAN</td><td>VANCOUVER, BC</td><td>CATOR</td><td>CO</td><td class="num">30</td><td class="num">18</td><td class="num">12</td></tr>
-                <tr><td class="group-cell">周明</td><td>VS0001</td><td>YANTIAN</td><td>HOUSTON, TX</td><td>CAJW07</td><td>F</td><td class="num">46</td><td class="num">24</td><td class="num">22</td></tr>
-              </tbody>
+              <thead></thead>
+              <tbody></tbody>
             </table>
           </div>
         </section>
@@ -671,14 +694,6 @@
       </section>
 
       <section class="page" id="exception">
-        <div class="weekly-summary-head"><strong>本周异常概览</strong><span>统计周期：2026-12-07 至 2026-12-13 · 不受下方查询条件影响</span></div>
-        <div class="kpis" id="exceptionWeeklyKpis">
-          <div class="kpi red"><div class="kpi-label">已超时</div><div class="kpi-note">创建14天后仍未处理</div><div class="kpi-value">5<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="overdue">查看</button></div>
-          <div class="kpi"><div class="kpi-label">未处理</div><div class="kpi-value">18<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="unprocessed">查看</button></div>
-          <div class="kpi orange"><div class="kpi-label">本周新增</div><div class="kpi-value">12<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="newThisWeek">查看</button></div>
-          <div class="kpi green"><div class="kpi-label">本周关闭</div><div class="kpi-value">9<span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="closedThisWeek">查看</button></div>
-        </div>
-
         <div class="filters work-filter exception-filter">
           <div class="time-filter">
             <div class="time-inline">
@@ -689,24 +704,32 @@
             <div class="date-popover" id="exceptionDatePopover"><input type="date" id="exceptionCustomStart"><span>至</span><input type="date" id="exceptionCustomEnd"><button type="button" id="exceptionApplyRange">确定</button></div>
           </div>
           <div class="quick-period" id="exceptionTimeMode"><button class="active" data-exception-mode="today">今天</button><button data-exception-mode="7">未来7天</button><button data-exception-mode="15">未来15天</button><button type="button" id="exceptionCustomTimeButton">自定义时间</button></div>
-          <div class="field"><label>异常类型</label><select class="filter-select"><option>异常类型：全部</option><option>舱位延误</option><option>拖车异常</option><option>查验</option><option>派送延误</option><option>费用差异</option></select></div>
-          <div class="field"><label>处理人</label><select class="filter-select"><option>处理人：全部</option><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈静</option></select></div>
+          <div class="field"><label>异常类型</label><select class="filter-select" id="exceptionTypeFilter"><option value="">异常类型：全部</option><option>舱位延误</option><option>拖车异常</option><option>查验</option><option>派送延误</option><option>费用差异</option></select></div>
+          <div class="field"><label>处理人</label><select class="filter-select" id="exceptionHandlerFilter"><option value="">处理人：全部</option><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈静</option></select></div>
           <button class="secondary-btn reset-btn">重置</button>
           <button class="query-btn" id="exceptionQuery" type="button">查询</button>
           <div class="filter-spacer"></div>
+        </div>
+
+        <div class="weekly-summary-head"><strong>异常概览</strong></div>
+        <div class="kpis" id="exceptionWeeklyKpis">
+          <div class="kpi red"><div class="kpi-label">已超时</div><div class="kpi-note">创建14天后仍未处理</div><div class="kpi-value"><span id="exceptionOverdueValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="overdue">查看</button></div>
+          <div class="kpi"><div class="kpi-label">未处理</div><div class="kpi-value"><span id="exceptionUnprocessedValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="unprocessed">查看</button></div>
+          <div class="kpi orange"><div class="kpi-label">本周新增</div><div class="kpi-note" id="exceptionNewPeriod"></div><div class="kpi-value"><span id="exceptionNewValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="newThisWeek">查看</button></div>
+          <div class="kpi green"><div class="kpi-label">本周关闭</div><div class="kpi-note" id="exceptionClosedPeriod"></div><div class="kpi-value"><span id="exceptionClosedValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="closedThisWeek">查看</button></div>
         </div>
 
         <div class="grid-2 exception-summary-grid">
           <section class="panel">
             <div class="panel-head"><span class="panel-title">异常类型分布</span></div>
             <div class="donut-wrap">
-              <div class="donut" style="background:conic-gradient(var(--chart-1) 0 33.3%,var(--chart-4) 33.3% 61.1%,var(--chart-3) 61.1% 77.8%,var(--chart-2) 77.8% 88.9%,var(--chart-8) 88.9% 100%)"><div class="donut-center"><strong>18</strong><span>项</span></div></div>
+              <div class="donut" id="exceptionTypeDonut"><div class="donut-center"><strong id="exceptionTypeTotal">0</strong><span>项</span></div></div>
               <div class="legend">
-                <div class="legend-row"><span class="dot"></span><span>舱位延误</span><strong>6</strong></div>
-                <div class="legend-row"><span class="dot red"></span><span>拖车异常</span><strong>5</strong></div>
-                <div class="legend-row"><span class="dot orange"></span><span>查验</span><strong>3</strong></div>
-                <div class="legend-row"><span class="dot green"></span><span>派送延误</span><strong>2</strong></div>
-                <div class="legend-row"><span class="dot purple"></span><span>费用差异</span><strong>2</strong></div>
+                <div class="legend-row"><span class="dot"></span><span>舱位延误</span><strong id="exceptionType1">0</strong></div>
+                <div class="legend-row"><span class="dot red"></span><span>拖车异常</span><strong id="exceptionType2">0</strong></div>
+                <div class="legend-row"><span class="dot orange"></span><span>查验</span><strong id="exceptionType3">0</strong></div>
+                <div class="legend-row"><span class="dot green"></span><span>派送延误</span><strong id="exceptionType4">0</strong></div>
+                <div class="legend-row"><span class="dot purple"></span><span>费用差异</span><strong id="exceptionType5">0</strong></div>
               </div>
             </div>
           </section>
@@ -714,14 +737,8 @@
             <div class="panel-head"><span class="panel-title">异常统计</span></div>
             <div class="table-wrap">
               <table id="exceptionPersonTable">
-                <thead><tr><th>处理人</th><th class="num">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th></tr></thead>
-                <tbody>
-                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="张伟">张伟</button></td><td class="num">7</td><td class="num">2</td><td class="num">5</td><td class="num rate bad">2</td></tr>
-                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="李娜">李娜</button></td><td class="num">6</td><td class="num">2</td><td class="num">4</td><td class="num rate bad">1</td></tr>
-                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="王强">王强</button></td><td class="num">5</td><td class="num">2</td><td class="num">3</td><td class="num rate bad">1</td></tr>
-                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="赵敏">赵敏</button></td><td class="num">5</td><td class="num">2</td><td class="num">3</td><td class="num rate bad">1</td></tr>
-                  <tr><td><button class="person-detail-btn" type="button" data-exception-owner="陈静">陈静</button></td><td class="num">4</td><td class="num">1</td><td class="num">3</td><td class="num">0</td></tr>
-                </tbody>
+                <thead><tr><th>节点归属</th><th>处理人</th><th class="num">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th></tr></thead>
+                <tbody></tbody>
               </table>
             </div>
           </section>
@@ -744,6 +761,7 @@
   <div class="task-dialog-backdrop" id="exceptionDetailBackdrop" hidden>
     <section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="exceptionDetailTitle">
       <div class="task-dialog-head"><span class="task-dialog-title" id="exceptionDetailTitle">异常详情</span><button class="dialog-close" id="closeExceptionDetail" type="button" aria-label="关闭">×</button></div>
+      <div class="dialog-filter-bar"><label for="exceptionDialogStatusFilter">异常状态</label><select id="exceptionDialogStatusFilter"><option value="">异常状态：全部</option><option>待处理</option><option>处理中</option><option>已结束</option></select></div>
       <div class="table-wrap">
         <table id="exceptionDetailTable">
           <thead><tr><th>单据编号</th><th>异常名称</th><th>异常类型</th><th>订单号</th><th>进度</th><th>异常原因</th><th>单据类型</th><th>节点归属</th><th>登记人员</th><th>最新处理人</th><th>最新处理方案</th><th>处理人员</th><th>结束提交人</th><th>结束时间</th><th>创建时间</th><th>关联任务</th><th>ETD</th><th>ETA</th></tr></thead>
@@ -1051,13 +1069,27 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !taskDialogBackdrop.hidden) closeTaskDialog(); });
 
     const exceptionOwnerPlans = [
-      {owner:'张伟',open:5,closed:2,overdue:2,newCount:3},
-      {owner:'李娜',open:4,closed:2,overdue:1,newCount:3},
-      {owner:'王强',open:3,closed:2,overdue:1,newCount:2},
-      {owner:'赵敏',open:3,closed:2,overdue:1,newCount:2},
-      {owner:'陈静',open:3,closed:1,overdue:0,newCount:2}
+      {owner:'张伟',open:5,closed:2,overdue:2},
+      {owner:'李娜',open:4,closed:2,overdue:1},
+      {owner:'王强',open:3,closed:2,overdue:1},
+      {owner:'赵敏',open:3,closed:2,overdue:1},
+      {owner:'陈静',open:3,closed:1,overdue:1}
     ];
+    const exceptionToday = new Date();
+    exceptionToday.setHours(0, 0, 0, 0);
+    const exceptionWeekStart = new Date(exceptionToday);
+    exceptionWeekStart.setDate(exceptionWeekStart.getDate() - ((exceptionWeekStart.getDay() + 6) % 7));
+    const exceptionWeekEnd = new Date(exceptionWeekStart);
+    exceptionWeekEnd.setDate(exceptionWeekEnd.getDate() + 6);
+    let exceptionRangeStart = exceptionDateValue(exceptionToday);
+    let exceptionRangeEnd = exceptionDateValue(exceptionToday);
 
+    function exceptionDateValue(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    function exceptionDisplayDate(date, time = '09:00') {
+      return `${exceptionDateValue(date)} ${time}`;
+    }
     function buildExceptionDetails() {
       const types = ['舱位延误','拖车异常','查验','派送延误','费用差异'];
       const reasons = ['供应商','客户资料','海关查验','操作遗漏'];
@@ -1070,18 +1102,27 @@
       exceptionOwnerPlans.forEach((plan, ownerIndex) => {
         for (let index = 0; index < plan.open + plan.closed; index += 1) {
           const closed = index >= plan.open;
-          const overdue = !closed && index < plan.overdue;
+          const plannedOverdue = !closed && index < plan.overdue;
+          const createdDate = new Date(exceptionToday);
+          createdDate.setDate(createdDate.getDate() - (closed ? 18 + (serial % 5) : plannedOverdue ? 15 + (serial % 4) : 0));
+          const endDate = closed ? new Date(exceptionToday) : null;
+          const etdDate = new Date(exceptionToday);
+          etdDate.setDate(etdDate.getDate() + (serial % 5) - 2);
+          const etaDate = new Date(etdDate);
+          etaDate.setDate(etaDate.getDate() + 7);
           const type = types[(serial + ownerIndex) % types.length];
-          const day = String(7 + (serial % 7)).padStart(2, '0');
-          const endDay = String(8 + (serial % 6)).padStart(2, '0');
-          const progress = closed ? '已结束' : overdue ? '待处理' : index % 2 === 0 ? '待处理' : '处理中';
+          const progress = closed ? '已结束' : index % 2 === 0 ? '待处理' : '处理中';
+          const createdDateValue = exceptionDateValue(createdDate);
+          const endDateValue = endDate ? exceptionDateValue(endDate) : '';
+          const etdDateValue = exceptionDateValue(etdDate);
+          const etaDateValue = exceptionDateValue(etaDate);
           rows.push({
-            documentNo:`DOC202612${String(serial).padStart(5, '0')}`,
+            documentNo:`DOC${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
             exceptionName:`${type}异常跟进`,
             type,
-            orderNo:`${['SH','NB','SZ','QD','XM'][serial % 5]}202612${String(serial).padStart(5, '0')}`,
+            orderNo:`${['SH','NB','SZ','QD','XM'][serial % 5]}${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
             progress,
-            progressClass:closed ? 'status' : overdue ? 'status warn' : progress === '待处理' ? 'status warn' : 'status neutral',
+            progressClass:progress === '已结束' ? 'status' : progress === '待处理' ? 'status warn' : 'status neutral',
             reason:reasons[(serial + ownerIndex) % reasons.length],
             documentType:documentTypes[(serial + ownerIndex) % documentTypes.length],
             node:nodes[(serial + ownerIndex) % nodes.length],
@@ -1090,15 +1131,15 @@
             latestSolution:solutions[(serial + ownerIndex) % solutions.length],
             handler:plan.owner,
             endSubmitter:closed ? exceptionOwnerPlans[(ownerIndex + 2) % exceptionOwnerPlans.length].owner : '-',
-            endTime:closed ? `12-${endDay} 16:${String((serial * 7) % 60).padStart(2, '0')}` : '-',
-            createdTime:`12-${day} 09:${String((serial * 5) % 60).padStart(2, '0')}`,
+            endTime:closed ? exceptionDisplayDate(endDate, `16:${String((serial * 7) % 60).padStart(2, '0')}`) : '-',
+            createdTime:exceptionDisplayDate(createdDate, `09:${String((serial * 5) % 60).padStart(2, '0')}`),
+            createdDateValue,
+            endDateValue,
             linkedTask:tasks[(serial + ownerIndex) % tasks.length],
-            etd:`12-${day} 18:00`,
-            eta:`12-${String(15 + (serial % 8)).padStart(2, '0')} 09:00`,
-            overdue,
-            unprocessed:!closed,
-            newThisWeek:index < plan.newCount,
-            closedThisWeek:closed
+            etd:exceptionDisplayDate(etdDate, '18:00'),
+            eta:exceptionDisplayDate(etaDate, '09:00'),
+            etdDateValue,
+            etaDateValue
           });
           serial += 1;
         }
@@ -1108,37 +1149,154 @@
 
     const exceptionDetails = buildExceptionDetails();
     const exceptionDetailBackdrop = document.getElementById('exceptionDetailBackdrop');
+    const exceptionDatePopover = document.getElementById('exceptionDatePopover');
+    const exceptionRangeTrigger = document.getElementById('exceptionRangeTrigger');
+    let currentExceptionDialog = {view:'',node:''};
 
+    function isExceptionUnprocessed(item) {
+      return item.progress === '待处理' || item.progress === '处理中';
+    }
+    function isExceptionOverdue(item) {
+      const cutoff = new Date(exceptionToday);
+      cutoff.setDate(cutoff.getDate() - 14);
+      return isExceptionUnprocessed(item) && item.createdDateValue < exceptionDateValue(cutoff);
+    }
+    function isExceptionNewThisWeek(item) {
+      return item.createdDateValue >= exceptionDateValue(exceptionWeekStart) && item.createdDateValue <= exceptionDateValue(exceptionWeekEnd);
+    }
+    function isExceptionClosedThisWeek(item) {
+      return item.progress === '已结束' && item.endDateValue >= exceptionDateValue(exceptionWeekStart) && item.endDateValue <= exceptionDateValue(exceptionWeekEnd);
+    }
+    function filteredExceptionDetails(includeTime = true) {
+      const type = document.getElementById('exceptionTypeFilter').value;
+      const handler = document.getElementById('exceptionHandlerFilter').value;
+      const timeKey = document.getElementById('exceptionTimeType').value === 'ETA' ? 'etaDateValue' : 'etdDateValue';
+      return exceptionDetails.filter(item =>
+        (!type || item.type === type) &&
+        (!handler || item.handler === handler) &&
+        (!includeTime || (item[timeKey] >= exceptionRangeStart && item[timeKey] <= exceptionRangeEnd))
+      );
+    }
+    function exceptionRowsForView(view = '', node = '') {
+      const timedRows = filteredExceptionDetails(true);
+      const weeklyRows = filteredExceptionDetails(false);
+      if (node) return timedRows.filter(item => item.node === node);
+      if (view === 'overdue') return timedRows.filter(isExceptionOverdue);
+      if (view === 'unprocessed') return timedRows.filter(isExceptionUnprocessed);
+      if (view === 'newThisWeek') return weeklyRows.filter(isExceptionNewThisWeek);
+      if (view === 'closedThisWeek') return weeklyRows.filter(isExceptionClosedThisWeek);
+      return timedRows;
+    }
+    function renderExceptionKpis() {
+      const timedRows = filteredExceptionDetails(true);
+      const weeklyRows = filteredExceptionDetails(false);
+      document.getElementById('exceptionOverdueValue').textContent = timedRows.filter(isExceptionOverdue).length;
+      document.getElementById('exceptionUnprocessedValue').textContent = timedRows.filter(isExceptionUnprocessed).length;
+      document.getElementById('exceptionNewValue').textContent = weeklyRows.filter(isExceptionNewThisWeek).length;
+      document.getElementById('exceptionClosedValue').textContent = weeklyRows.filter(isExceptionClosedThisWeek).length;
+      const period = `${exceptionDateValue(exceptionWeekStart)} 至 ${exceptionDateValue(exceptionWeekEnd)}`;
+      document.getElementById('exceptionNewPeriod').textContent = period;
+      document.getElementById('exceptionClosedPeriod').textContent = period;
+    }
+    function renderExceptionTypeDistribution() {
+      const types = ['舱位延误','拖车异常','查验','派送延误','费用差异'];
+      const colors = ['var(--chart-1)','var(--chart-4)','var(--chart-3)','var(--chart-2)','var(--chart-8)'];
+      const rows = filteredExceptionDetails(true);
+      const counts = types.map(type => rows.filter(item => item.type === type).length);
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      document.getElementById('exceptionTypeTotal').textContent = total;
+      counts.forEach((count, index) => { document.getElementById(`exceptionType${index + 1}`).textContent = count; });
+      let start = 0;
+      const segments = counts.map((count, index) => {
+        const end = total ? start + count / total * 100 : start;
+        const segment = count ? `${colors[index]} ${start}% ${end}%` : '';
+        start = end;
+        return segment;
+      }).filter(Boolean);
+      document.getElementById('exceptionTypeDonut').style.background = segments.length ? `conic-gradient(${segments.join(',')})` : '#edf0f4';
+    }
+    function renderExceptionStatistics() {
+      const rows = filteredExceptionDetails(true);
+      const nodeOrder = ['客服','出口操作','进口单证','进口操作'];
+      const groups = new Map();
+      rows.forEach(item => {
+        const key = `${item.node}|${item.handler}`;
+        if (!groups.has(key)) groups.set(key, {node:item.node,handler:item.handler,total:0,processed:0,unprocessed:0,overdue:0});
+        const group = groups.get(key);
+        group.total += 1;
+        group.processed += item.progress === '已结束' ? 1 : 0;
+        group.unprocessed += isExceptionUnprocessed(item) ? 1 : 0;
+        group.overdue += isExceptionOverdue(item) ? 1 : 0;
+      });
+      const groupedRows = [...groups.values()].sort((left, right) => nodeOrder.indexOf(left.node) - nodeOrder.indexOf(right.node) || left.handler.localeCompare(right.handler, 'zh-CN'));
+      const tbody = document.querySelector('#exceptionPersonTable tbody');
+      if (!groupedRows.length) {
+        tbody.innerHTML = '<tr><td class="empty-cell" colspan="6">当前查询条件下暂无异常数据</td></tr>';
+        return;
+      }
+      tbody.innerHTML = groupedRows.map((item, index) => {
+        const firstNodeRow = index === 0 || groupedRows[index - 1].node !== item.node;
+        let rowSpan = 0;
+        if (firstNodeRow) {
+          rowSpan = 1;
+          while (groupedRows[index + rowSpan]?.node === item.node) rowSpan += 1;
+        }
+        const nodeCell = firstNodeRow ? `<td class="group-cell" rowspan="${rowSpan}"><button class="person-detail-btn" type="button" data-exception-node="${item.node}">${item.node}</button></td>` : '';
+        return `<tr>${nodeCell}<td>${item.handler}</td><td class="num">${item.total}</td><td class="num">${item.processed}</td><td class="num">${item.unprocessed}</td><td class="num${item.overdue ? ' rate bad' : ''}">${item.overdue}</td></tr>`;
+      }).join('');
+    }
+    function renderExceptionReport() {
+      renderExceptionKpis();
+      renderExceptionTypeDistribution();
+      renderExceptionStatistics();
+    }
     function closeExceptionDetail() {
       exceptionDetailBackdrop.hidden = true;
       document.body.classList.remove('has-dialog');
     }
-
-    function openExceptionDetail(view = '', owner = '') {
-      const titles = {overdue:'已超时异常详情',unprocessed:'未处理异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
-      const rows = owner ? exceptionDetails.filter(item => item.handler === owner) : exceptionDetails.filter(item => item[view]);
-      document.getElementById('exceptionDetailTitle').textContent = owner ? `${owner}异常任务详情` : titles[view];
-      document.querySelector('#exceptionDetailTable tbody').innerHTML = rows.map(item => `<tr>
+    function renderExceptionDetailRows() {
+      const status = document.getElementById('exceptionDialogStatusFilter').value;
+      const rows = exceptionRowsForView(currentExceptionDialog.view, currentExceptionDialog.node)
+        .filter(item => !status || item.progress === status)
+        .sort((left, right) => right.createdTime.localeCompare(left.createdTime));
+      document.querySelector('#exceptionDetailTable tbody').innerHTML = rows.length ? rows.map(item => `<tr>
         <td>${item.documentNo}</td><td>${item.exceptionName}</td><td>${item.type}</td><td>${item.orderNo}</td><td><span class="${item.progressClass}">${item.progress}</span></td><td>${item.reason}</td><td>${item.documentType}</td><td>${item.node}</td><td>${item.registrar}</td><td>${item.latestHandler}</td><td>${item.latestSolution}</td><td>${item.handler}</td><td>${item.endSubmitter}</td><td>${item.endTime}</td><td>${item.createdTime}</td><td>${item.linkedTask}</td><td>${item.etd}</td><td>${item.eta}</td>
-      </tr>`).join('');
+      </tr>`).join('') : '<tr><td class="empty-cell" colspan="18">当前异常状态下暂无数据</td></tr>';
+    }
+    function openExceptionDetail(view = '', node = '') {
+      const titles = {overdue:'已超时异常详情',unprocessed:'未处理异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
+      currentExceptionDialog = {view,node};
+      document.getElementById('exceptionDetailTitle').textContent = node ? `${node}异常详情` : titles[view] || '异常详情';
+      document.getElementById('exceptionDialogStatusFilter').value = '';
+      renderExceptionDetailRows();
       exceptionDetailBackdrop.hidden = false;
       document.body.classList.add('has-dialog');
     }
 
     document.querySelectorAll('[data-exception-view]').forEach(button => button.addEventListener('click', () => openExceptionDetail(button.dataset.exceptionView)));
-    document.querySelectorAll('[data-exception-owner]').forEach(button => button.addEventListener('click', () => openExceptionDetail('', button.dataset.exceptionOwner)));
+    document.querySelector('#exceptionPersonTable tbody').addEventListener('click', event => {
+      const button = event.target.closest('[data-exception-node]');
+      if (button) openExceptionDetail('', button.dataset.exceptionNode);
+    });
+    document.getElementById('exceptionDialogStatusFilter').addEventListener('change', renderExceptionDetailRows);
     document.getElementById('closeExceptionDetail').addEventListener('click', closeExceptionDetail);
     exceptionDetailBackdrop.addEventListener('click', event => { if (event.target === exceptionDetailBackdrop) closeExceptionDetail(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !exceptionDetailBackdrop.hidden) closeExceptionDetail(); });
 
-    const exceptionDatePopover = document.getElementById('exceptionDatePopover');
-    const exceptionRangeTrigger = document.getElementById('exceptionRangeTrigger');
-
     function applyExceptionTimeMode(mode, notify = true) {
       document.querySelectorAll('#exceptionTimeMode button').forEach(button => button.classList.toggle('active', button.dataset.exceptionMode === mode));
-      exceptionRangeTrigger.textContent = '时间起止';
-      exceptionRangeTrigger.classList.remove('has-value');
+      const start = new Date(exceptionToday);
+      const end = new Date(exceptionToday);
+      if (mode === '7') end.setDate(end.getDate() + 6);
+      if (mode === '15') end.setDate(end.getDate() + 14);
+      exceptionRangeStart = exceptionDateValue(start);
+      exceptionRangeEnd = exceptionDateValue(end);
+      document.getElementById('exceptionCustomStart').value = exceptionRangeStart;
+      document.getElementById('exceptionCustomEnd').value = exceptionRangeEnd;
+      exceptionRangeTrigger.textContent = `${exceptionRangeStart.replaceAll('-', '/')}-${exceptionRangeEnd.replaceAll('-', '/')}`;
+      exceptionRangeTrigger.classList.add('has-value');
       exceptionDatePopover.classList.remove('show');
+      renderExceptionReport();
       if (notify) showToast(`已切换至${{today:'今天',7:'未来7天',15:'未来15天'}[mode]}`);
     }
 
@@ -1154,11 +1312,15 @@
       }
       document.querySelectorAll('#exceptionTimeMode button').forEach(button => button.classList.remove('active'));
       document.getElementById('exceptionCustomTimeButton').classList.add('active');
-      exceptionRangeTrigger.textContent = `${startValue.slice(5).replace('-', '/')}-${endValue.slice(5).replace('-', '/')}`;
+      exceptionRangeStart = startValue;
+      exceptionRangeEnd = endValue;
+      exceptionRangeTrigger.textContent = `${startValue.replaceAll('-', '/')}-${endValue.replaceAll('-', '/')}`;
       exceptionRangeTrigger.classList.add('has-value');
       exceptionDatePopover.classList.remove('show');
+      renderExceptionReport();
       showToast('自定义时间已应用');
     });
+    applyExceptionTimeMode('today', false);
 
     tabs.forEach(tab => tab.addEventListener('click', () => {
       tabs.forEach(item => item.classList.toggle('active', item === tab));
@@ -1176,7 +1338,7 @@
         document.getElementById('rangeTrigger').classList.remove('has-value');
         document.getElementById('datePopover').classList.remove('show');
         updateRoleFilters();
-        applyWorkMode('today', false);
+        applyWorkMode('year', false);
       }
       if (box.closest('#timeliness')) applyTimelinessFilters();
       if (box.closest('#exception')) {
@@ -1186,7 +1348,7 @@
       showToast('筛选条件已重置');
     }));
 
-    const modeData = { today:{ label:'今天', factor:1 }, 7:{ label:'未来7天', factor:.61 }, 15:{ label:'未来15天', factor:1.23 } };
+    const modeData = { year:{ label:'本年', factor:1 }, today:{ label:'今天', factor:1 }, 7:{ label:'未来7天', factor:.61 }, 15:{ label:'未来15天', factor:1.23 } };
     const roleConfigs = {
       '客服': {
         scale:1, ticketTypes:['fcl','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'feu', typeIndex:0, showServiceChart:true, serviceTickets:267, serviceShares:[56,23,21],
@@ -1233,23 +1395,42 @@
       {name:'未分配员工',feu:10,cbm:80,fclTickets:8,consolTickets:4,lclTickets:10}
     ];
     const workGroupData = [
-      {employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'CAJW07',shipping:'F',fcl:30,consol:12,lcl:25},
-      {employee:'刘芳',code:'CN0018',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'CAJW07',shipping:'C',fcl:30,consol:11,lcl:25},
-      {employee:'刘芳',code:'ZYWL',origin:'YANTIAN',delivery:'VANCOUVER, BC',destination:'CATOR',shipping:'CO',fcl:18,consol:8,lcl:12},
-      {employee:'刘芳',code:'ZYWL',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:14,consol:6,lcl:10},
-      {employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'HOUSTON, TX',destination:'CAJW07',shipping:'F',fcl:24,consol:10,lcl:22},
-      {employee:'周明',code:'VS0001',origin:'SHANGHAI',delivery:'LOS ANGELES, CA',destination:'USLAX',shipping:'C',fcl:17,consol:9,lcl:15},
-      {employee:'周明',code:'AX0032',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'CO',fcl:12,consol:7,lcl:11},
-      {employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:26,consol:12,lcl:20},
-      {employee:'陈静',code:'HTGJ',origin:'XIAMEN',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:21,consol:10,lcl:18},
-      {employee:'陈静',code:'DFMY',origin:'NINGBO',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'C',fcl:19,consol:8,lcl:17},
-      {employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'F',fcl:20,consol:9,lcl:18},
-      {employee:'赵敏',code:'ANWL',origin:'TIANJIN',delivery:'CHICAGO, IL',destination:'USCHI',shipping:'CO',fcl:16,consol:7,lcl:14},
-      {employee:'未分配员工',code:'-',origin:'-',delivery:'-',destination:'-',shipping:'-',fcl:18,consol:9,lcl:33}
+      {month:1,day:8,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:8,consol:2,lcl:4,feu:18.5,cbm:42.6},
+      {month:1,day:16,employee:'刘芳',code:'ZYWL',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:1,lcl:7,feu:12,cbm:76.8},
+      {month:1,day:23,employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'VANCOUVER, BC',destination:'CAVAN',shipping:'CO',fcl:6,consol:3,lcl:5,feu:15.5,cbm:58.2},
+      {month:2,day:6,employee:'刘芳',code:'CN0018',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:7,consol:2,lcl:4,feu:16,cbm:44.5},
+      {month:2,day:19,employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:4,consol:4,lcl:6,feu:13.5,cbm:69.4},
+      {month:3,day:11,employee:'周明',code:'AX0032',origin:'QINGDAO',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:9,consol:1,lcl:3,feu:20.5,cbm:36.7},
+      {month:3,day:26,employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'CO',fcl:5,consol:3,lcl:6,feu:14,cbm:71.2},
+      {month:5,day:9,employee:'刘芳',code:'ZYWL',origin:'YANTIAN',delivery:'LOS ANGELES, CA',destination:'USLAX',shipping:'C',fcl:6,consol:2,lcl:8,feu:14.5,cbm:88.3},
+      {month:5,day:21,employee:'陈静',code:'DFMY',origin:'NINGBO',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:8,consol:2,lcl:5,feu:19,cbm:55.6},
+      {month:6,day:5,employee:'周明',code:'VS0001',origin:'SHANGHAI',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:4,lcl:7,feu:16.5,cbm:79.8},
+      {month:6,day:18,employee:'未分配员工',code:'-',origin:'-',delivery:'-',destination:'-',shipping:'-',fcl:2,consol:1,lcl:5,feu:6,cbm:61.4},
+      {month:8,day:7,employee:'赵敏',code:'ANWL',origin:'TIANJIN',delivery:'CHICAGO, IL',destination:'USCHI',shipping:'CO',fcl:6,consol:3,lcl:4,feu:15,cbm:48.9},
+      {month:8,day:24,employee:'陈静',code:'HTGJ',origin:'XIAMEN',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:7,consol:2,lcl:5,feu:17.5,cbm:57.3},
+      {month:10,day:10,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'VANCOUVER, BC',destination:'CAVAN',shipping:'C',fcl:6,consol:2,lcl:9,feu:15,cbm:96.5},
+      {month:10,day:28,employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:8,consol:2,lcl:4,feu:18.5,cbm:46.2},
+      {month:12,day:15,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:7,consol:2,lcl:6,feu:17,cbm:67.8},
+      {month:12,day:18,employee:'周明',code:'VS0001',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:3,lcl:8,feu:15.5,cbm:91.6},
+      {month:12,day:22,employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:4,consol:4,lcl:7,feu:14,cbm:82.4},
+      {month:12,day:30,employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'F',fcl:8,consol:2,lcl:5,feu:19.5,cbm:58.7},
+      {month:12,day:15,employee:'未分配员工',code:'-',origin:'-',delivery:'-',destination:'-',shipping:'-',fcl:2,consol:1,lcl:4,feu:5.5,cbm:49.3}
+    ];
+    const workDimensionDefs = [
+      {key:'code',label:'助记码'},
+      {key:'origin',label:'起运港'},
+      {key:'delivery',label:'交货地'},
+      {key:'destination',label:'最终目的地'},
+      {key:'shipping',label:'出运标识'}
     ];
     let currentRole = '客服';
     let currentMetric = 'feu';
     let currentTimeFactor = 1;
+    let workDimensions = [];
+    const workToday = new Date();
+    const workNaturalYear = workToday.getFullYear();
+    let workRangeStart = `${workNaturalYear}-01-01`;
+    let workRangeEnd = `${workNaturalYear}-12-31`;
     const datePopover = document.getElementById('datePopover');
     const rangeTrigger = document.getElementById('rangeTrigger');
 
@@ -1315,37 +1496,127 @@
       renderWorkGroupTable();
       renderEmployeeChart(currentMetric);
     }
+    function workDateValue(item) {
+      return `${workNaturalYear}-${String(item.month).padStart(2, '0')}-${String(item.day).padStart(2, '0')}`;
+    }
+    function dateInputValue(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    function renderWorkDimensionControls() {
+      const select = document.getElementById('workDimensionSelect');
+      const available = workDimensionDefs.filter(item => !workDimensions.includes(item.key));
+      select.innerHTML = `<option value="">添加维度</option>${available.map(item => `<option value="${item.key}">${item.label}</option>`).join('')}`;
+      document.getElementById('workDimensionList').innerHTML = workDimensions.map((key, index) => {
+        const definition = workDimensionDefs.find(item => item.key === key);
+        return `<span class="work-dimension-chip"><span class="work-dimension-order">${index + 1}</span><span class="work-dimension-name">${definition.label}</span><button type="button" data-dimension-action="left" data-dimension-key="${key}" title="前移" aria-label="前移${definition.label}" ${index === 0 ? 'disabled' : ''}>←</button><button type="button" data-dimension-action="right" data-dimension-key="${key}" title="后移" aria-label="后移${definition.label}" ${index === workDimensions.length - 1 ? 'disabled' : ''}>→</button><button type="button" data-dimension-action="remove" data-dimension-key="${key}" title="移除" aria-label="移除${definition.label}">×</button></span>`;
+      }).join('');
+    }
+    function workMetricColumns(config) {
+      const columns = [{key:'total',label:'订单总数',precision:0}];
+      if (config.ticketTypes.includes('fcl')) columns.push({key:'fcl',label:'FCL票数',precision:0});
+      if (config.ticketTypes.includes('consol')) columns.push({key:'consol',label:'CONSOL票数',precision:0});
+      if (config.ticketTypes.includes('lcl')) columns.push({key:'lcl',label:'LCL票数',precision:0});
+      if (config.metrics.includes('feu')) columns.push({key:'feu',label:'FEU',precision:1});
+      if (config.metrics.includes('cbm')) columns.push({key:'cbm',label:'CBM',precision:3});
+      return columns;
+    }
     function renderWorkGroupTable() {
       const config = roleConfigs[currentRole];
-      const factor = config.scale * currentTimeFactor;
       const table = document.getElementById('workTable');
-      table.querySelector('thead').innerHTML = `<tr><th>${config.detailLabel}</th><th>助记码</th><th>起运港</th><th>交货地</th><th>最终目的地</th><th>出运标识</th>${config.detailCounts.map(([, label]) => `<th class="num">${label}</th>`).join('')}</tr>`;
-      const employeeRowSpans = workGroupData.map((item, index) => {
-        if (index > 0 && workGroupData[index - 1].employee === item.employee) return 0;
-        let span = 1;
-        while (workGroupData[index + span]?.employee === item.employee) span += 1;
-        return span;
+      const dimensions = [
+        {key:'month',label:'月份'},
+        {key:'employee',label:config.detailLabel},
+        ...workDimensions.map(key => workDimensionDefs.find(item => item.key === key))
+      ];
+      const metricColumns = workMetricColumns(config);
+      table.querySelector('thead').innerHTML = `<tr>${dimensions.map(item => `<th>${item.label}</th>`).join('')}${metricColumns.map(item => `<th class="num">${item.label}</th>`).join('')}</tr>`;
+      const grouped = new Map();
+      workGroupData.filter(item => {
+        const value = workDateValue(item);
+        return value >= workRangeStart && value <= workRangeEnd;
+      }).forEach(item => {
+        const values = dimensions.map(dimension => dimension.key === 'month' ? `${workNaturalYear}-${String(item.month).padStart(2, '0')}` : item[dimension.key]);
+        const groupKey = JSON.stringify(values);
+        if (!grouped.has(groupKey)) grouped.set(groupKey, {values,total:0,fcl:0,consol:0,lcl:0,feu:0,cbm:0});
+        const row = grouped.get(groupKey);
+        row.total += config.ticketTypes.reduce((sum, type) => sum + item[type], 0);
+        row.fcl += item.fcl;
+        row.consol += item.consol;
+        row.lcl += item.lcl;
+        row.feu += item.feu;
+        row.cbm += item.cbm;
       });
-      table.querySelector('tbody').innerHTML = workGroupData.map((item, index) => {
-        const counts = config.detailCounts.map(([key]) => {
-          const value = key === 'total' ? config.ticketTypes.reduce((sum, type) => sum + item[type], 0) : item[key];
-          return `<td class="num">${Math.round(value * factor)}</td>`;
+      const rows = [...grouped.values()].sort((left, right) => {
+        for (let index = 0; index < left.values.length; index += 1) {
+          const comparison = String(left.values[index]).localeCompare(String(right.values[index]), 'zh-CN', {numeric:true});
+          if (comparison) return comparison;
+        }
+        return 0;
+      });
+      if (!rows.length) {
+        table.querySelector('tbody').innerHTML = `<tr><td class="empty-cell" colspan="${dimensions.length + metricColumns.length}">当前ETD时间范围内暂无业务量数据</td></tr>`;
+        return;
+      }
+      function dimensionRowSpan(rowIndex, dimensionIndex) {
+        const samePrefix = (left, right) => dimensions.slice(0, dimensionIndex + 1).every((_, index) => left.values[index] === right.values[index]);
+        if (rowIndex > 0 && samePrefix(rows[rowIndex - 1], rows[rowIndex])) return 0;
+        let span = 1;
+        while (rows[rowIndex + span] && samePrefix(rows[rowIndex], rows[rowIndex + span])) span += 1;
+        return span;
+      }
+      table.querySelector('tbody').innerHTML = rows.map((row, rowIndex) => {
+        const dimensionCells = dimensions.map((dimension, dimensionIndex) => {
+          const span = dimensionRowSpan(rowIndex, dimensionIndex);
+          return span ? `<td class="group-cell" rowspan="${span}">${row.values[dimensionIndex]}</td>` : '';
         }).join('');
-        const employeeCell = employeeRowSpans[index] ? `<td class="group-cell" rowspan="${employeeRowSpans[index]}">${item.employee}</td>` : '';
-        return `<tr>${employeeCell}<td>${item.code}</td><td>${item.origin}</td><td>${item.delivery}</td><td>${item.destination}</td><td>${item.shipping}</td>${counts}</tr>`;
+        const metricCells = metricColumns.map(column => `<td class="num">${formatMetric(row[column.key] * config.scale, column.precision)}</td>`).join('');
+        return `<tr>${dimensionCells}${metricCells}</tr>`;
       }).join('');
     }
     function applyWorkMode(mode, notify = true) {
       const buttons = [...document.querySelectorAll('#workMode button')];
       buttons.forEach(item => item.classList.toggle('active', item.dataset.mode === mode));
-      rangeTrigger.textContent = '时间起止';
-      rangeTrigger.classList.remove('has-value');
       datePopover.classList.remove('show');
       const data = modeData[mode];
+      const today = new Date(workToday.getFullYear(), workToday.getMonth(), workToday.getDate());
+      let start = new Date(today);
+      let end = new Date(today);
+      if (mode === 'year') {
+        start = new Date(workNaturalYear, 0, 1);
+        end = new Date(workNaturalYear, 11, 31);
+      } else if (mode === '7') {
+        end.setDate(end.getDate() + 6);
+      } else if (mode === '15') {
+        end.setDate(end.getDate() + 14);
+      }
+      workRangeStart = dateInputValue(start);
+      workRangeEnd = dateInputValue(end);
+      document.getElementById('customStart').value = workRangeStart;
+      document.getElementById('customEnd').value = workRangeEnd;
+      rangeTrigger.textContent = `${workRangeStart.replaceAll('-', '/')}-${workRangeEnd.replaceAll('-', '/')}`;
+      rangeTrigger.classList.add('has-value');
       currentTimeFactor = data.factor;
       renderRoleView();
       if (notify) showToast(`已切换至${data.label}`);
     }
+    document.getElementById('workDimensionSelect').addEventListener('change', event => {
+      const key = event.target.value;
+      if (!key || workDimensions.includes(key)) return;
+      workDimensions.push(key);
+      renderWorkDimensionControls();
+      renderWorkGroupTable();
+    });
+    document.getElementById('workDimensionList').addEventListener('click', event => {
+      const button = event.target.closest('[data-dimension-action]');
+      if (!button) return;
+      const index = workDimensions.indexOf(button.dataset.dimensionKey);
+      if (index < 0) return;
+      if (button.dataset.dimensionAction === 'remove') workDimensions.splice(index, 1);
+      if (button.dataset.dimensionAction === 'left' && index > 0) [workDimensions[index - 1], workDimensions[index]] = [workDimensions[index], workDimensions[index - 1]];
+      if (button.dataset.dimensionAction === 'right' && index < workDimensions.length - 1) [workDimensions[index + 1], workDimensions[index]] = [workDimensions[index], workDimensions[index + 1]];
+      renderWorkDimensionControls();
+      renderWorkGroupTable();
+    });
     document.querySelectorAll('#workMode button[data-mode]').forEach(button => button.addEventListener('click', () => applyWorkMode(button.dataset.mode)));
     rangeTrigger.addEventListener('click', () => datePopover.classList.toggle('show'));
     document.getElementById('customTimeButton').addEventListener('click', () => datePopover.classList.toggle('show'));
@@ -1361,10 +1632,12 @@
       const days = Math.max(1, Math.round((end - start) / 86400000) + 1);
       document.querySelectorAll('#workMode button').forEach(button => button.classList.remove('active'));
       document.getElementById('customTimeButton').classList.add('active');
-      rangeTrigger.textContent = `${startValue.slice(5).replace('-', '/')}-${endValue.slice(5).replace('-', '/')}`;
+      workRangeStart = startValue;
+      workRangeEnd = endValue;
+      rangeTrigger.textContent = `${startValue.replaceAll('-', '/')}-${endValue.replaceAll('-', '/')}`;
       rangeTrigger.classList.add('has-value');
       datePopover.classList.remove('show');
-      currentTimeFactor = Math.max(.2, days / 7 * .61);
+      currentTimeFactor = Math.max(.2, Math.min(1.5, days / 365));
       renderRoleView();
       showToast('自定义时间已应用');
     });
@@ -1412,7 +1685,8 @@
       showToast(`已切换至${currentRole}`);
     }));
     updateRoleFilters();
-    renderRoleView();
+    renderWorkDimensionControls();
+    applyWorkMode('year', false);
 
     function closeExpanded() {
       const panel = document.querySelector('.panel.is-expanded');
@@ -1468,7 +1742,10 @@
       applyTimelinessFilters();
       showToast('查询条件已应用');
     });
-    document.getElementById('exceptionQuery').addEventListener('click', () => showToast('查询条件已应用'));
+    document.getElementById('exceptionQuery').addEventListener('click', () => {
+      renderExceptionReport();
+      showToast('查询条件已应用');
+    });
     document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(button => button.addEventListener('click', () => {
       currentTimelinessRole = button.dataset.timelinessRole;
       timelinessTaskStats = timelinessRoleConfigs[currentTimelinessRole].tasks;
