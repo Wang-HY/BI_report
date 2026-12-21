@@ -1361,7 +1361,7 @@
         detailLabel:'出口单证', detailCounts:[['lcl','LCL总数']]
       },
       '出口操作（拼箱）': {
-        scale:.86, ticketTypes:['consol'], metrics:['feu','cbm','tickets'], defaultMetric:'tickets', typeIndex:2, showServiceChart:true, serviceTickets:43, serviceShares:[47,30,23],
+        scale:.86, ticketTypes:['lcl'], metrics:['feu','tickets'], defaultMetric:'tickets', typeIndex:2, showServiceChart:true, serviceTickets:43, serviceShares:[47,30,23],
         organizations:['深圳拼箱组','宁波拼箱组','上海拼箱组'],
         kpis:[['LCL订单数',43,'单',null,0],['CONSOL(FEU)',256,'FEU',null,0],['LCL总体积',894.2,'CBM',null,3]],
         detailLabel:'出口操作（拼箱）', detailCounts:[['consol','Consol总数']]
@@ -1509,7 +1509,7 @@
         return metrics;
       }
       if (config.metrics.includes('feu')) metrics.push({key:'feu',label:'FEU',totalLabel:'FEU总数',precision:0,value:item => item.feu});
-      if (config.metrics.includes('cbm')) metrics.push({key:'cbm',label:'CBM',totalLabel:'CBM总数',precision:3,value:item => item.cbm});
+      if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'CBM',totalLabel:'CBM总数',precision:3,value:item => item.cbm});
       metrics.push({key:'tickets',label:'总票数',totalLabel:'总票数',precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
       return metrics;
     }
