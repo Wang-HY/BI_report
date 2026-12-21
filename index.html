@@ -1530,7 +1530,7 @@
         metrics.push({key:'typeTickets',label:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',totalLabel:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',precision:0,value:item => item.lcl});
         return metrics;
       }
-      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:'FEU',totalLabel:'FEU总数',precision:0,value:item => item.feu});
+      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' : currentRole === '出口操作（整箱）' ? 'FCL(FEU)' : 'FEU',totalLabel:'FEU总数',precision:0,value:item => item.feu});
       if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'CBM',totalLabel:'CBM总数',precision:3,value:item => item.cbm});
       metrics.push({key:'tickets',label:'总票数',totalLabel:'总票数',precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
       return metrics;
