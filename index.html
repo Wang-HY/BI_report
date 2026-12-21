@@ -450,6 +450,9 @@
     .person-rate-bar.timely { background: var(--chart-2); }
     .person-rate-bar .on-time-part { position:absolute; bottom:0; left:0; width:100%; background:#5470c6; }
     .person-rate-bar .late-part { position:absolute; top:0; left:0; width:100%; background:#fac858; }
+    .person-rate-bar .on-time-part, .person-rate-bar .late-part { display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; line-height:1; }
+    .person-rate-bar .on-time-part { color:#fff; }
+    .person-rate-bar .late-part { color:#5c4611; }
     #timeTable .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
     .task-line-chart { width:100%; height:275px; display:block; }
@@ -651,7 +654,7 @@
           <button class="role-tab" type="button" data-timeliness-role="进口操作">进口操作</button>
         </nav>
         <div class="filters work-filter timeliness-filter">
-          <div class="field wide"><label>开始日期</label><input type="date" value="2026-12-01"></div>
+          <div class="field wide"><label>开始日期</label><input type="date" value="2026-10-01"></div>
           <div class="field wide"><label>结束日期</label><input type="date" value="2026-12-31"></div>
           <div class="field"><label>任务类型</label><select id="taskType"></select></div>
           <div class="field"><label>整拼类型</label><select class="filter-select"><option>整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
@@ -891,7 +894,7 @@
       const groups = owners.map(({owner,stats}) => {
         const completionRate = taskRate(stats.completed, stats.total);
         const timelyRate = taskRate(stats.timely, stats.total);
-        const bars = personChartMode === 'tasks' ? `<div class="person-rate-bar" style="height:${stats.completed / maxCount * 100}%"><span class="person-rate-value">${stats.completed}项</span><span class="on-time-part" style="height:${stats.completed ? stats.timely / stats.completed * 100 : 0}%" title="及时完成 ${stats.timely}项"></span><span class="late-part" style="height:${stats.completed ? stats.lateCompleted / stats.completed * 100 : 0}%" title="超时完成 ${stats.lateCompleted}项"></span></div>` : `<div class="person-rate-bar" style="height:${completionRate}%"><span class="person-rate-value">${completionRate}%</span></div><div class="person-rate-bar timely" style="height:${timelyRate}%"><span class="person-rate-value">${timelyRate}%</span></div>`;
+        const bars = personChartMode === 'tasks' ? `<div class="person-rate-bar" style="height:${stats.completed / maxCount * 100}%"><span class="person-rate-value">${stats.completed}项</span><span class="on-time-part" style="height:${stats.completed ? stats.timely / stats.completed * 100 : 0}%" title="及时完成 ${stats.timely}项">${stats.timely || ''}</span><span class="late-part" style="height:${stats.completed ? stats.lateCompleted / stats.completed * 100 : 0}%" title="超时完成 ${stats.lateCompleted}项">${stats.lateCompleted || ''}</span></div>` : `<div class="person-rate-bar" style="height:${completionRate}%"><span class="person-rate-value">${completionRate}%</span></div><div class="person-rate-bar timely" style="height:${timelyRate}%"><span class="person-rate-value">${timelyRate}%</span></div>`;
         return `<div class="person-rate-group" data-owner="${owner}">
           <div class="person-rate-bars">${bars}</div>
           <span class="person-rate-name">${owner}</span>
@@ -955,8 +958,9 @@
           for (let index = 0; index < count; index += 1) {
             const day = String((serial % 7) + 1).padStart(2, '0');
             const nextDay = String((serial % 7) + 2).padStart(2, '0');
+            const month = String(10 + Math.floor((serial - 1) / owners.length) % 3);
             const minute = String((serial * 7) % 60).padStart(2, '0');
-            const completedTime = statusKey === 'timely' ? `12-${day} 16:${minute}` : statusKey === 'lateCompleted' ? `12-${nextDay} 09:${minute}` : '-';
+            const completedTime = statusKey === 'timely' ? `${month}-${day} 16:${minute}` : statusKey === 'lateCompleted' ? `${month}-${nextDay} 09:${minute}` : '-';
             const status = {
               timely:['已完成','status','及时','status','-'],
               lateCompleted:['已完成','status','超时','status warn','超过截止时间完成'],
@@ -964,20 +968,20 @@
               pending:['处理中','status neutral','未到期','status neutral','-']
             }[statusKey];
             details.push({
-              orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}202612${String(serial).padStart(4, '0')}`,
+              orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}2026${month}${String(serial).padStart(4, '0')}`,
               type:stat.type,
               cargo:cargoTypes[(serial + typeIndex) % cargoTypes.length],
               owner:owners[statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length],
               documentType:documentTypes[(serial + typeIndex) % documentTypes.length],
-              documentNo:`DOC202612${String(serial).padStart(5, '0')}`,
-              trigger:statusKey === 'timely' ? '-' : `12-${day} 09:${minute}`,
-              deadline:`12-${day} 18:00`,
-              etd:`12-${day} 20:00`,
-              atd:`12-${nextDay} 06:30`,
-              eta:`12-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
-              ata:statusKey === 'lateCompleted' && serial % 3 === 0 ? `12-${String((serial % 7) + 8).padStart(2, '0')} 13:20` : '-',
+              documentNo:`DOC2026${month}${String(serial).padStart(5, '0')}`,
+              trigger:statusKey === 'timely' ? '-' : `${month}-${day} 09:${minute}`,
+              deadline:`${month}-${day} 18:00`,
+              etd:`${month}-${day} 20:00`,
+              atd:`${month}-${nextDay} 06:30`,
+              eta:`${month}-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
+              ata:statusKey === 'lateCompleted' && serial % 3 === 0 ? `${month}-${String((serial % 7) + 8).padStart(2, '0')} 13:20` : '-',
               organization:organizations[(statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length) % organizations.length],
-              createdAt:`12-${day} 08:${minute}`,
+              createdAt:`${month}-${day} 08:${minute}`,
               completedBy:statusKey === 'lateCompleted' ? owners[(serial + typeIndex + 1) % owners.length] : '-',
               completionReason:statusKey === 'lateCompleted' ? completionReasons[(serial + typeIndex) % completionReasons.length] : '-',
               completedTime,
