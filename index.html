@@ -932,7 +932,7 @@
             const timelyRate = Number(taskRate(stats.timely, stats.total));
             return `<td class="num time-month-start">${stats.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td><td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td>`;
           }).join('');
-          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${organization}</td><td class="group-cell" rowspan="${taskGroups.length}"><button class="person-detail-btn" type="button" data-timeliness-owner="${owner}">${owner}</button></td>` : ''}<td>${item.type}</td>${cells}</tr>`);
+          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${organization}</td><td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td><button class="person-detail-btn" type="button" data-timeliness-owner="${owner}" data-timeliness-type="${item.type}">${item.type}</button></td>${cells}</tr>`);
         });
       });
       table.querySelector('tbody').innerHTML = rows.join('') || `<tr><td colspan="${3 + months.length * 3}">暂无数据</td></tr>`;
@@ -1022,7 +1022,7 @@
           if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
           return right.createdAt.localeCompare(left.createdAt);
         });
-        document.getElementById('taskDialogTitle').textContent = `${owner}任务详情`;
+        document.getElementById('taskDialogTitle').textContent = `${owner}${type ? ' · ' + type : ''}任务详情`;
         dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th><th>及时状态</th><th>整拼类型</th><th>所属组织</th>';
         dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td><td><span class="${item.timelyClass}">${item.timelyText}</span></td><td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('');
         taskDialogBackdrop.hidden = false;
@@ -1080,8 +1080,7 @@
     document.querySelector('#timeTable tbody').addEventListener('click', event => {
       const button = event.target.closest('[data-timeliness-owner]');
       if (!button) return;
-      const task = document.getElementById('taskType').value;
-      openTaskDialog({ownerTasks:true, owner:button.dataset.timelinessOwner, type:task === '全部任务' ? '' : task});
+      openTaskDialog({ownerTasks:true, owner:button.dataset.timelinessOwner, type:button.dataset.timelinessType});
     });
     document.getElementById('closeTaskDialog').addEventListener('click', closeTaskDialog);
     taskDialogBackdrop.addEventListener('click', event => { if (event.target === taskDialogBackdrop) closeTaskDialog(); });
