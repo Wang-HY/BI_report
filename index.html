@@ -144,7 +144,7 @@
     .time-inline select { width: 56px; height: 32px; padding: 0 4px; border: 0; border-right: 1px solid #d7dde5; border-radius: 0; }
     .range-trigger { width: 96px; padding: 0 7px; border: 0; background: #fff; color: #98a2b3; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .range-trigger.has-value { color: var(--ink); }
-    .date-popover { position: absolute; left: 0; top: 40px; z-index: 20; display: none; align-items: center; gap: 7px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(30,64,105,.16); }
+    .date-popover { position: fixed; z-index: 1000; display: none; align-items: center; gap: 7px; padding: 10px; max-width:calc(100vw - 16px); background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(30,64,105,.16); }
     .date-popover.show { display: flex; }
     .date-popover input { width: 138px; }
     .date-popover button { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--navy); color: #fff; }
@@ -659,6 +659,7 @@
       <section class="page" id="timeliness">
         <nav class="role-tabs" id="timelinessRoleTabs" aria-label="完成及时率岗位切换">
           <button class="role-tab active" type="button" data-timeliness-role="客服">客服</button>
+          <button class="role-tab" type="button" data-timeliness-role="出口单证">出口单证</button>
           <button class="role-tab" type="button" data-timeliness-role="出口操作">出口操作</button>
           <button class="role-tab" type="button" data-timeliness-role="进口单证">进口单证</button>
           <button class="role-tab" type="button" data-timeliness-role="进口操作">进口操作</button>
@@ -785,6 +786,24 @@
       toast.classList.add('show');
     }
 
+    let activeDateAnchor = null;
+    function positionDatePopover(popover, anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const width = popover.offsetWidth;
+      const height = popover.offsetHeight;
+      popover.style.right = 'auto';
+      popover.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+      popover.style.top = `${rect.bottom + height + 8 <= window.innerHeight ? rect.bottom + 4 : Math.max(8, rect.top - height - 4)}px`;
+    }
+    function toggleDatePopover(popover, anchor) {
+      const opening = !popover.classList.contains('show');
+      document.querySelectorAll('.date-popover.show').forEach(item => item.classList.remove('show'));
+      activeDateAnchor = opening ? {popover, anchor} : null;
+      if (opening) { popover.classList.add('show'); positionDatePopover(popover, anchor); }
+    }
+    window.addEventListener('resize', () => { if (activeDateAnchor?.popover.classList.contains('show')) positionDatePopover(activeDateAnchor.popover, activeDateAnchor.anchor); });
+    window.addEventListener('scroll', () => { if (activeDateAnchor?.popover.classList.contains('show')) positionDatePopover(activeDateAnchor.popover, activeDateAnchor.anchor); }, true);
+
     const timelinessRoleConfigs = {
       '客服': {
         owners:['张伟','李娜','王强','刘芳'],
@@ -794,6 +813,7 @@
           {type:'费用提交',total:50,completed:46,timely:42,overdueOpen:2}
         ]
       },
+      '出口单证': { owners:[], tasks:[] },
       '出口操作': {
         owners:['赵敏','陈静','周宁','孙洁'],
         tasks:[
@@ -857,8 +877,8 @@
 
     function renderTimelinessKpis() {
       const stats = summarizeTaskDetails(filteredTimelinessDetails());
-      document.getElementById('timelinessCompletionValue').innerHTML = `${taskRate(stats.completed, stats.total)}<span class="kpi-unit">%</span>`;
-      document.getElementById('timelinessTimelyValue').innerHTML = `${taskRate(stats.timely, stats.total)}<span class="kpi-unit">%</span>`;
+      document.getElementById('timelinessCompletionValue').innerHTML = stats.total ? `${taskRate(stats.completed, stats.total)}<span class="kpi-unit">%</span>` : '—';
+      document.getElementById('timelinessTimelyValue').innerHTML = stats.total ? `${taskRate(stats.timely, stats.total)}<span class="kpi-unit">%</span>` : '—';
       document.getElementById('timelinessLateValue').innerHTML = `${stats.lateCompleted}<span class="kpi-unit">项</span>`;
       document.getElementById('timelinessOverdueValue').innerHTML = `${stats.overdueOpen}<span class="kpi-unit">项</span>`;
     }
@@ -889,6 +909,7 @@
       const source = timelinessTaskDetails.filter(item => selectedTask === '全部任务' || item.type === selectedTask);
       const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
       const owners = ownerOrder.filter(owner => (selectedOwner === '全部人员' || owner === selectedOwner) && source.some(item => item.owner === owner)).map(owner => ({owner, stats:summarizeTaskDetails(source.filter(item => item.owner === owner))}));
+      if (!owners.length) { document.getElementById('taskRateRows').innerHTML = '<div class="panel-body">暂无数据</div>'; document.getElementById('personRateLegend').innerHTML = ''; return; }
       owners.sort((a,b) => personChartMode === 'tasks' ? b.stats.completed - a.stats.completed : b.stats.completed / b.stats.total - a.stats.completed / a.stats.total);
       const maxCount = Math.max(1, ...owners.map(item => item.stats.completed));
       document.getElementById('personRateLegend').innerHTML = personChartMode === 'tasks' ? '<span><i style="background:#5470c6"></i>及时完成</span><span><i style="background:#fac858"></i>超时完成</span>' : '<span><i style="background:#5470c6"></i>完成率</span><span><i style="background:#91cc75"></i>及时完成率</span>';
@@ -1220,9 +1241,9 @@
       const types = ['预约异常','还箱异常','提箱异常','国外查验'];
       const colors = ['var(--chart-1)','var(--chart-4)','var(--chart-3)','var(--chart-2)','var(--chart-8)'];
       const rows = filteredExceptionDetails(true);
-      const counts = types.map((type,index) => ({type,color:colors[index],count:rows.filter(item => item.type === type).length})).sort((a,b) => b.count - a.count);
+      const counts = types.map((type,index) => ({type,color:colors[index],count:rows.filter(item => item.type === type).length})).filter(item => item.count > 0).sort((a,b) => b.count - a.count);
       const max = Math.max(1, ...counts.map(item => item.count));
-      document.getElementById('exceptionTypeBars').innerHTML = counts.map(item => `<div class="exception-bar-row"><span class="exception-bar-label">${item.type}</span><div class="exception-bar-track"><div class="exception-bar-fill" style="width:${item.count / max * 100}%;background:${item.color}"></div></div><span class="exception-bar-count">${item.count}项</span></div>`).join('');
+      document.getElementById('exceptionTypeBars').innerHTML = counts.length ? counts.map(item => `<div class="exception-bar-row"><span class="exception-bar-label">${item.type}</span><div class="exception-bar-track"><div class="exception-bar-fill" style="width:${item.count / max * 100}%;background:${item.color}"></div></div><span class="exception-bar-count">${item.count}项</span></div>`).join('') : '<div class="empty-cell">暂无异常数据</div>';
     }
     function renderExceptionStatistics() {
       const rows = filteredExceptionDetails(true);
@@ -1322,8 +1343,8 @@
     }
 
     document.querySelectorAll('#exceptionTimeMode button[data-exception-mode]').forEach(button => button.addEventListener('click', () => applyExceptionTimeMode(button.dataset.exceptionMode)));
-    exceptionRangeTrigger.addEventListener('click', () => exceptionDatePopover.classList.toggle('show'));
-    document.getElementById('exceptionCustomTimeButton').addEventListener('click', () => exceptionDatePopover.classList.toggle('show'));
+    exceptionRangeTrigger.addEventListener('click', () => toggleDatePopover(exceptionDatePopover, exceptionRangeTrigger));
+    document.getElementById('exceptionCustomTimeButton').addEventListener('click', event => toggleDatePopover(exceptionDatePopover, event.currentTarget));
     document.getElementById('exceptionApplyRange').addEventListener('click', () => {
       const startValue = document.getElementById('exceptionCustomStart').value;
       const endValue = document.getElementById('exceptionCustomEnd').value;
@@ -1630,8 +1651,8 @@
       if (notify) showToast(`已切换至${data.label}`);
     }
     document.querySelectorAll('#workMode button[data-mode]').forEach(button => button.addEventListener('click', () => applyWorkMode(button.dataset.mode)));
-    rangeTrigger.addEventListener('click', () => datePopover.classList.toggle('show'));
-    document.getElementById('customTimeButton').addEventListener('click', () => datePopover.classList.toggle('show'));
+    rangeTrigger.addEventListener('click', () => toggleDatePopover(datePopover, rangeTrigger));
+    document.getElementById('customTimeButton').addEventListener('click', event => toggleDatePopover(datePopover, event.currentTarget));
     document.getElementById('applyRange').addEventListener('click', () => {
       const startValue = document.getElementById('customStart').value;
       const endValue = document.getElementById('customEnd').value;
