@@ -465,6 +465,15 @@
     .person-rate-bar .late-part { color:#5c4611; }
     #timeTable .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
+    .total-task-table .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
+    .total-task-table .time-month-start { border-left:2px solid #cbd5e1; }
+    .total-task-table .total-column { background:#f1f5f9; font-weight:600; }
+    .total-task-table .subtotal-row { background:#f4f7fa; font-weight:700; }
+    .total-task-table th, .total-task-table td { padding:0 10px; }
+    .total-task-table .num { min-width:76px; }
+    .total-task-table thead tr:nth-child(2) th { top:42px; }
+    .total-task-note { color:var(--muted); font-size:12px; }
+    #totalTaskFilters .field:not(.wide) { width:148px; min-width:148px; }
     .task-line-chart { width:100%; height:275px; display:block; }
     .person-rate-value { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); color: var(--ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
     .person-rate-name { align-self: center; font-size: 12px; font-weight: 600; }
@@ -663,7 +672,9 @@
           <button class="role-tab" type="button" data-timeliness-role="出口操作">出口操作</button>
           <button class="role-tab" type="button" data-timeliness-role="进口单证">进口单证</button>
           <button class="role-tab" type="button" data-timeliness-role="进口操作">进口操作</button>
+          <button class="role-tab" type="button" data-timeliness-role="总任务">总任务</button>
         </nav>
+        <div id="timelinessRoleView">
         <div class="filters work-filter timeliness-filter">
           <div class="field wide"><label>开始日期</label><input type="date" value="2026-10-01"></div>
           <div class="field wide"><label>结束日期</label><input type="date" value="2026-12-31"></div>
@@ -703,6 +714,34 @@
             </table>
           </div>
         </section>
+        </div>
+
+        <div id="totalTaskView" hidden>
+          <div class="filters work-filter timeliness-filter" id="totalTaskFilters">
+            <div class="field wide"><label for="totalTaskStart">开始日期</label><input id="totalTaskStart" type="date" value="2026-10-01" aria-label="开始日期"></div>
+            <div class="field wide"><label for="totalTaskEnd">结束日期</label><input id="totalTaskEnd" type="date" value="2026-12-31" aria-label="结束日期"></div>
+            <div class="field"><label>任务类型</label><select id="totalTaskType" aria-label="任务类型"></select></div>
+            <div class="field"><label>整拼类型</label><select id="totalTaskCargo" aria-label="整拼类型"><option value="">整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
+            <div class="field"><label>岗位</label><select id="totalTaskRole" aria-label="岗位"></select></div>
+            <div class="field"><label>所属组织</label><select id="totalTaskOrganization" aria-label="所属组织"></select></div>
+            <div class="field"><label>责任人</label><select id="totalTaskOwner" aria-label="责任人"></select></div>
+            <button class="secondary-btn" id="totalTaskReset" type="button">重置</button>
+            <button class="query-btn" id="totalTaskQuery" type="button">查询</button>
+            <div class="filter-spacer"></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi green"><div class="kpi-label">总任务完成率</div><div class="kpi-value" id="totalTaskRate"></div><div class="kpi-note">已完成 ÷（已完成 + 待完成）</div></div>
+            <div class="kpi"><div class="kpi-label">总任务数</div><div class="kpi-value" id="totalTaskCount"></div></div>
+            <div class="kpi green"><div class="kpi-label">已完成任务数</div><div class="kpi-value" id="totalTaskCompleted"></div></div>
+            <div class="kpi orange"><div class="kpi-label">待完成任务数</div><div class="kpi-value" id="totalTaskPending"></div><div class="kpi-note">含超时未完成及未到期任务</div></div>
+          </div>
+
+          <section class="panel table-panel">
+            <div class="panel-head"><span class="panel-title">总任务完成情况统计</span><div class="table-tools"><span class="total-task-note">按任务截止时间归属月份</span><div class="chart-switch" id="totalTaskDimension"><button class="active" type="button" data-total-dimension="task">按任务</button><button type="button" data-total-dimension="person">按人员</button></div></div></div>
+            <div class="table-wrap"><table class="total-task-table" id="totalTaskTable"><thead></thead><tbody></tbody></table></div>
+          </section>
+        </div>
       </section>
 
       <section class="page" id="exception">
@@ -854,8 +893,9 @@
         if (item.statusKey === 'timely') result.timely += 1;
         if (item.statusKey === 'lateCompleted') result.lateCompleted += 1;
         if (item.statusKey === 'overdueOpen') result.overdueOpen += 1;
+        if (item.statusKey === 'pending' || item.statusKey === 'overdueOpen') result.pending += 1;
         return result;
-      }, {total:0,completed:0,timely:0,lateCompleted:0,overdueOpen:0});
+      }, {total:0,completed:0,timely:0,lateCompleted:0,overdueOpen:0,pending:0});
     }
 
     function updateTimelinessFilterOptions() {
@@ -960,8 +1000,8 @@
       table.querySelector('tbody').innerHTML = rows.join('') || `<tr><td colspan="${3 + months.length * 3}">暂无数据</td></tr>`;
     }
 
-    function buildTaskDetails() {
-      const owners = timelinessRoleConfigs[currentTimelinessRole].owners;
+    function buildTaskDetails(role = currentTimelinessRole) {
+      const {owners, tasks} = timelinessRoleConfigs[role];
       const cargoTypes = ['FCL','CONSOL','LCL'];
       const prefixes = ['SH','NB','SZ','QD','XM'];
       const documentTypes = ['业务委托单','清关资料单','费用确认单'];
@@ -969,7 +1009,7 @@
       const completionReasons = ['对应业务节点已完成','资料补齐后完成提交','客户确认后完成提交'];
       const details = [];
       let serial = 1;
-      timelinessTaskStats.forEach((stat, typeIndex) => {
+      tasks.forEach((stat, typeIndex) => {
         const categories = [
           ['timely', stat.timely],
           ['lateCompleted', stat.lateCompleted],
@@ -992,12 +1032,14 @@
             details.push({
               orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}2026${month}${String(serial).padStart(4, '0')}`,
               type:stat.type,
+              role,
               cargo:cargoTypes[(serial + typeIndex) % cargoTypes.length],
               owner:owners[statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length],
               documentType:documentTypes[(serial + typeIndex) % documentTypes.length],
               documentNo:`DOC2026${month}${String(serial).padStart(5, '0')}`,
               trigger:statusKey === 'timely' ? '-' : `${month}-${day} 09:${minute}`,
               deadline:`${month}-${day} 18:00`,
+              deadlineDate:`2026-${month}-${day}`,
               etd:`${month}-${day} 20:00`,
               atd:`${month}-${nextDay} 06:30`,
               eta:`${month}-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
@@ -1023,6 +1065,152 @@
     }
 
     let timelinessTaskDetails = buildTaskDetails();
+    const totalTaskDetails = Object.keys(timelinessRoleConfigs).flatMap(role => buildTaskDetails(role));
+    const totalTaskFilters = document.getElementById('totalTaskFilters');
+    const totalTaskStart = document.getElementById('totalTaskStart');
+    const totalTaskEnd = document.getElementById('totalTaskEnd');
+    const totalTaskTable = document.getElementById('totalTaskTable');
+    let totalTaskDimension = 'task';
+
+    function setTotalTaskOptions(id, label, values) {
+      document.getElementById(id).innerHTML = `<option value="">${label}：全部</option>` +
+        [...new Set(values)].map(value => `<option>${value}</option>`).join('');
+    }
+    setTotalTaskOptions('totalTaskType', '任务类型', totalTaskDetails.map(item => item.type));
+    setTotalTaskOptions('totalTaskRole', '岗位', Object.keys(timelinessRoleConfigs));
+    setTotalTaskOptions('totalTaskOrganization', '所属组织', totalTaskDetails.map(item => item.organization));
+    setTotalTaskOptions('totalTaskOwner', '责任人', totalTaskDetails.map(item => item.owner));
+
+    function filteredTotalTaskDetails() {
+      const selected = [
+        ['type', document.getElementById('totalTaskType').value],
+        ['cargo', document.getElementById('totalTaskCargo').value],
+        ['role', document.getElementById('totalTaskRole').value],
+        ['organization', document.getElementById('totalTaskOrganization').value],
+        ['owner', document.getElementById('totalTaskOwner').value]
+      ];
+      return totalTaskDetails.filter(item => item.deadlineDate >= totalTaskStart.value && item.deadlineDate <= totalTaskEnd.value &&
+        selected.every(([key, value]) => !value || item[key] === value));
+    }
+
+    function totalTaskStats(details) {
+      const {completed, pending} = summarizeTaskDetails(details);
+      const total = completed + pending;
+      return {total, completed, pending, rate:total ? taskRate(completed, total) : null};
+    }
+
+    function totalTaskMonths(start, end) {
+      const toMonthIndex = date => {
+        const [year, month] = date.split('-').map(Number);
+        return year * 12 + month - 1;
+      };
+      const months = [];
+      for (let index = toMonthIndex(start); index <= toMonthIndex(end); index += 1) {
+        months.push(`${String(Math.floor(index / 12)).padStart(4, '0')}-${String(index % 12 + 1).padStart(2, '0')}`);
+      }
+      return months;
+    }
+
+    function totalTaskCells(details, months) {
+      const scopes = [details, ...months.map(month => details.filter(item => item.deadlineDate.startsWith(month)))];
+      return scopes.map((scope, index) => {
+        const {total, completed, pending, rate} = totalTaskStats(scope);
+        const column = index === 0 ? ' total-column' : '';
+        return `<td class="num time-month-start${column}">${total}</td><td class="num${column}">${completed}</td><td class="num${column}">${pending}</td><td class="num${column}${rate === null ? '' : ` rate${Number(rate) < 90 ? ' bad' : ''}`}">${rate === null ? '—' : `${rate}%`}</td>`;
+      }).join('');
+    }
+
+    function renderTotalTaskReport() {
+      if (!totalTaskStart.value || !totalTaskEnd.value || totalTaskStart.value > totalTaskEnd.value) {
+        showToast('请选择有效的开始日期和结束日期');
+        return false;
+      }
+      const source = filteredTotalTaskDetails();
+      const stats = totalTaskStats(source);
+      document.getElementById('totalTaskRate').innerHTML = stats.rate === null ? '—' : `${stats.rate}<span class="kpi-unit">%</span>`;
+      [['totalTaskCount', 'total'], ['totalTaskCompleted', 'completed'], ['totalTaskPending', 'pending']].forEach(([id, key]) => {
+        document.getElementById(id).innerHTML = `${stats[key]}<span class="kpi-unit">项</span>`;
+      });
+
+      const months = totalTaskMonths(totalTaskStart.value, totalTaskEnd.value);
+      const byPerson = totalTaskDimension === 'person';
+      const fields = byPerson ? ['role', 'organization', 'owner', 'type'] : ['type'];
+      const headers = byPerson ? ['岗位', '所属组织', '责任人', '任务类型'] : ['任务类型'];
+      const periods = ['查询区间合计', ...months.map(month => `${month.slice(0,4)}年${Number(month.slice(5))}月`)];
+      totalTaskTable.querySelector('thead').innerHTML = `<tr>${headers.map(label => `<th rowspan="2">${label}</th>`).join('')}${periods.map((label, index) => `<th class="time-month${index === 0 ? ' total-column' : ''}" colspan="4">${label}</th>`).join('')}</tr><tr>${periods.map((_, index) => ['总任务数','已完成','待完成','完成率'].map((label, column) => `<th class="num${column === 0 ? ' time-month-start' : ''}${index === 0 ? ' total-column' : ''}">${label}</th>`).join('')).join('')}</tr>`;
+
+      const groups = new Map();
+      source.forEach(item => {
+        const key = JSON.stringify(fields.map(field => item[field]));
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+      const orderedGroups = [...groups.values()].sort((a, b) => fields.map(field => a[0][field]).join(' ').localeCompare(fields.map(field => b[0][field]).join(' '), 'zh-CN'));
+      const rows = [];
+      orderedGroups.forEach((group, index) => {
+        const detail = group[0];
+        const taskName = `<button class="person-detail-btn" type="button" data-total-task-type="${detail.type}"${byPerson ? ` data-total-task-role="${detail.role}" data-total-task-organization="${detail.organization}" data-total-task-owner="${detail.owner}"` : ''}>${detail.type}</button>`;
+        if (!byPerson) {
+          rows.push(`<tr><td>${taskName}</td>${totalTaskCells(group, months)}</tr>`);
+          return;
+        }
+
+        const previous = orderedGroups[index - 1]?.[0];
+        const firstOrganization = !previous || previous.role !== detail.role || previous.organization !== detail.organization;
+        const firstOwner = firstOrganization || previous.owner !== detail.owner;
+        const organizationRows = orderedGroups.filter(item => item[0].role === detail.role && item[0].organization === detail.organization).length;
+        const ownerRows = orderedGroups.filter(item => item[0].role === detail.role && item[0].organization === detail.organization && item[0].owner === detail.owner).length;
+        const roleRows = orderedGroups.filter(item => item[0].role === detail.role).length;
+        const roleCell = index === 0 || previous.role !== detail.role ? `<td class="group-cell" rowspan="${roleRows}">${detail.role}</td>` : '';
+        const organizationCell = firstOrganization ? `<td class="group-cell" rowspan="${organizationRows}">${detail.organization}</td>` : '';
+        const ownerCell = firstOwner ? `<td class="group-cell" rowspan="${ownerRows}">${detail.owner}</td>` : '';
+        rows.push(`<tr>${roleCell}${organizationCell}${ownerCell}<td>${taskName}</td>${totalTaskCells(group, months)}</tr>`);
+      });
+      const subtotal = `<tr class="subtotal-row"><td colspan="${fields.length}">合计</td>${totalTaskCells(source, months)}</tr>`;
+      totalTaskTable.querySelector('tbody').innerHTML = rows.length ? subtotal + rows.join('') : `<tr><td class="empty-cell" colspan="${fields.length + periods.length * 4}">暂无符合条件的任务</td></tr>`;
+      return true;
+    }
+
+    function selectTotalTaskDimension(dimension) {
+      totalTaskDimension = dimension;
+      document.querySelectorAll('[data-total-dimension]').forEach(button => button.classList.toggle('active', button.dataset.totalDimension === dimension));
+      renderTotalTaskReport();
+    }
+
+    document.querySelectorAll('[data-total-dimension]').forEach(button => button.addEventListener('click', () => selectTotalTaskDimension(button.dataset.totalDimension)));
+    function openTotalTaskDetail(type, role = '', organization = '', owner = '') {
+      const details = filteredTotalTaskDetails().filter(item => item.type === type &&
+        (!role || item.role === role) && (!organization || item.organization === organization) && (!owner || item.owner === owner));
+      document.getElementById('taskDialogTitle').textContent = `${type}任务明细${owner ? ` · ${owner}` : ''}`;
+      document.getElementById('taskDialogSummary').hidden = false;
+      document.getElementById('taskDialogSummary').innerHTML = [
+        ['任务总数', `${details.length}项`],
+        ['已完成', `${details.filter(item => item.statusKey === 'timely' || item.statusKey === 'lateCompleted').length}项`],
+        ['待完成', `${details.filter(item => item.statusKey === 'pending' || item.statusKey === 'overdueOpen').length}项`]
+      ].map(([label, value]) => `<div class="task-summary-item"><span>${label}</span><strong>${value}</strong></div>`).join('');
+      document.getElementById('taskDialogHeadRow').innerHTML = '<th>订单号</th><th>任务名称</th><th>岗位</th><th>责任人</th><th>所属组织</th><th>整拼类型</th><th>截止时间</th><th>完成时间</th><th>完成状态</th><th>及时状态</th><th>单据编号</th><th>备注</th>';
+      document.querySelector('#taskDialogTable tbody').innerHTML = details.length ? details.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.role}</td><td>${item.owner}</td><td>${item.organization}</td><td>${item.cargo}</td><td>${item.deadlineDate} ${item.deadline.slice(6)}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td><td><span class="${item.timelyClass}">${item.timelyText}</span></td><td>${item.documentNo}</td><td>${item.note}</td></tr>`).join('') : '<tr><td class="empty-cell" colspan="12">暂无符合条件的任务</td></tr>';
+      taskDialogBackdrop.hidden = false;
+      document.body.classList.add('has-dialog');
+    }
+
+    totalTaskTable.querySelector('tbody').addEventListener('click', event => {
+      const button = event.target.closest('[data-total-task-type]');
+      if (!button) return;
+      openTotalTaskDetail(button.dataset.totalTaskType, button.dataset.totalTaskRole || '', button.dataset.totalTaskOrganization || '', button.dataset.totalTaskOwner || '');
+    });
+    totalTaskFilters.querySelectorAll('select, input').forEach(input => input.addEventListener('change', renderTotalTaskReport));
+    document.getElementById('totalTaskQuery').addEventListener('click', () => {
+      if (renderTotalTaskReport()) showToast('查询条件已应用');
+    });
+    document.getElementById('totalTaskReset').addEventListener('click', () => {
+      totalTaskFilters.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+      totalTaskStart.value = totalTaskStart.defaultValue;
+      totalTaskEnd.value = totalTaskEnd.defaultValue;
+      selectTotalTaskDimension('task');
+      showToast('筛选条件已重置');
+    });
+
     const taskDialogBackdrop = document.getElementById('taskDialogBackdrop');
 
     function closeTaskDialog() {
@@ -1790,10 +1978,19 @@
       showToast('查询条件已应用');
     });
     document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(button => button.addEventListener('click', () => {
-      currentTimelinessRole = button.dataset.timelinessRole;
+      const role = button.dataset.timelinessRole;
+      const isTotal = role === '总任务';
+      document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(item => item.classList.toggle('active', item === button));
+      document.getElementById('timelinessRoleView').hidden = isTotal;
+      document.getElementById('totalTaskView').hidden = !isTotal;
+      if (isTotal) {
+        renderTotalTaskReport();
+        showToast('已切换至总任务');
+        return;
+      }
+      currentTimelinessRole = role;
       timelinessTaskStats = timelinessRoleConfigs[currentTimelinessRole].tasks;
       timelinessTaskDetails = buildTaskDetails();
-      document.querySelectorAll('#timelinessRoleTabs .role-tab').forEach(item => item.classList.toggle('active', item === button));
       updateTimelinessFilterOptions();
       applyTimelinessFilters();
       showToast(`已切换至${currentTimelinessRole}`);
