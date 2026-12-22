@@ -246,6 +246,16 @@
     .weekly-summary-head span { color: var(--muted); font-size: 12px; }
     .exception-person-panel { margin-bottom: 0; }
     .grid-2.exception-summary-grid { grid-template-columns: .6fr 1.4fr; }
+    .exception-bars { display:grid; gap:22px; padding:24px 20px; }
+    .exception-bar-row { display:grid; grid-template-columns:72px minmax(40px,1fr) 36px; align-items:center; gap:10px; font-size:12px; }
+    .exception-bar-label { white-space:nowrap; }
+    .exception-bar-track { height:10px; background:#edf1f5; border-radius:6px; overflow:hidden; }
+    .exception-bar-fill { height:100%; border-radius:6px; }
+    .exception-bar-count { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+    #exceptionPersonTable { min-width:max-content; }
+    #exceptionPersonTable th, #exceptionPersonTable td { min-width:88px; }
+    #exceptionPersonTable .exception-month { text-align:center; background:#f4f7fa; border-left:2px solid #cbd5e1; }
+    #exceptionPersonTable .exception-month-start { border-left:2px solid #cbd5e1; }
     .person-detail-btn { padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 600; }
     .person-detail-btn:hover { text-decoration: underline; }
 
@@ -705,7 +715,7 @@
             <div class="date-popover" id="exceptionDatePopover"><input type="date" id="exceptionCustomStart"><span>至</span><input type="date" id="exceptionCustomEnd"><button type="button" id="exceptionApplyRange">确定</button></div>
           </div>
           <div class="quick-period" id="exceptionTimeMode"><button class="active" data-exception-mode="today">今天</button><button data-exception-mode="7">未来7天</button><button data-exception-mode="15">未来15天</button><button type="button" id="exceptionCustomTimeButton">自定义时间</button></div>
-          <div class="field"><label>异常类型</label><select class="filter-select" id="exceptionTypeFilter"><option value="">异常类型：全部</option><option>舱位延误</option><option>拖车异常</option><option>查验</option><option>派送延误</option><option>费用差异</option></select></div>
+          <div class="field"><label>异常类型</label><select class="filter-select" id="exceptionTypeFilter"><option value="">异常类型：全部</option><option>预约异常</option><option>还箱异常</option><option>提箱异常</option><option>国外查验</option></select></div>
           <div class="field"><label>处理人</label><select class="filter-select" id="exceptionHandlerFilter"><option value="">处理人：全部</option><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈静</option></select></div>
           <button class="secondary-btn reset-btn">重置</button>
           <button class="query-btn" id="exceptionQuery" type="button">查询</button>
@@ -723,16 +733,7 @@
         <div class="grid-2 exception-summary-grid">
           <section class="panel">
             <div class="panel-head"><span class="panel-title">异常类型分布</span></div>
-            <div class="donut-wrap">
-              <div class="donut" id="exceptionTypeDonut"><div class="donut-center"><strong id="exceptionTypeTotal">0</strong><span>项</span></div></div>
-              <div class="legend">
-                <div class="legend-row"><span class="dot"></span><span>舱位延误</span><strong id="exceptionType1">0</strong></div>
-                <div class="legend-row"><span class="dot red"></span><span>拖车异常</span><strong id="exceptionType2">0</strong></div>
-                <div class="legend-row"><span class="dot orange"></span><span>查验</span><strong id="exceptionType3">0</strong></div>
-                <div class="legend-row"><span class="dot green"></span><span>派送延误</span><strong id="exceptionType4">0</strong></div>
-                <div class="legend-row"><span class="dot purple"></span><span>费用差异</span><strong id="exceptionType5">0</strong></div>
-              </div>
-            </div>
+            <div class="exception-bars" id="exceptionTypeBars"></div>
           </section>
           <section class="panel table-panel exception-person-panel">
             <div class="panel-head"><span class="panel-title">异常统计</span></div>
@@ -1109,10 +1110,10 @@
       return `${exceptionDateValue(date)} ${time}`;
     }
     function buildExceptionDetails() {
-      const types = ['舱位延误','拖车异常','查验','派送延误','费用差异'];
+      const types = ['预约异常','还箱异常','提箱异常','国外查验'];
       const reasons = ['供应商','客户资料','海关查验','操作遗漏'];
       const documentTypes = ['业务委托单','报关资料单','费用确认单'];
-      const nodes = ['客服','出口操作','进口单证','进口操作'];
+      const nodeByType = {'预约异常':'预约','还箱异常':'还箱','提箱异常':'提箱','国外查验':'清关放行'};
       const solutions = ['等待供应商反馈','已联系客户补充资料','已提交替代处理方案','等待业务节点确认'];
       const tasks = ['清关预报','派送预报','费用提交','发送拖车预报'];
       const rows = [];
@@ -1136,14 +1137,14 @@
           const etaDateValue = exceptionDateValue(etaDate);
           rows.push({
             documentNo:`DOC${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
-            exceptionName:`${type}异常跟进`,
+            exceptionName:`${type}跟进`,
             type,
             orderNo:`${['SH','NB','SZ','QD','XM'][serial % 5]}${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
             progress,
             progressClass:progress === '已结束' ? 'status' : progress === '待处理' ? 'status warn' : 'status neutral',
             reason:reasons[(serial + ownerIndex) % reasons.length],
             documentType:documentTypes[(serial + ownerIndex) % documentTypes.length],
-            node:nodes[(serial + ownerIndex) % nodes.length],
+            node:nodeByType[type],
             registrar:exceptionOwnerPlans[(ownerIndex + 1) % exceptionOwnerPlans.length].owner,
             latestHandler:plan.owner,
             latestSolution:solutions[(serial + ownerIndex) % solutions.length],
@@ -1217,39 +1218,38 @@
       document.getElementById('exceptionClosedPeriod').textContent = period;
     }
     function renderExceptionTypeDistribution() {
-      const types = ['舱位延误','拖车异常','查验','派送延误','费用差异'];
+      const types = ['预约异常','还箱异常','提箱异常','国外查验'];
       const colors = ['var(--chart-1)','var(--chart-4)','var(--chart-3)','var(--chart-2)','var(--chart-8)'];
       const rows = filteredExceptionDetails(true);
       const counts = types.map(type => rows.filter(item => item.type === type).length);
-      const total = counts.reduce((sum, count) => sum + count, 0);
-      document.getElementById('exceptionTypeTotal').textContent = total;
-      counts.forEach((count, index) => { document.getElementById(`exceptionType${index + 1}`).textContent = count; });
-      let start = 0;
-      const segments = counts.map((count, index) => {
-        const end = total ? start + count / total * 100 : start;
-        const segment = count ? `${colors[index]} ${start}% ${end}%` : '';
-        start = end;
-        return segment;
-      }).filter(Boolean);
-      document.getElementById('exceptionTypeDonut').style.background = segments.length ? `conic-gradient(${segments.join(',')})` : '#edf0f4';
+      const max = Math.max(1, ...counts);
+      document.getElementById('exceptionTypeBars').innerHTML = types.map((type,index) => `<div class="exception-bar-row"><span class="exception-bar-label">${type}</span><div class="exception-bar-track"><div class="exception-bar-fill" style="width:${counts[index] / max * 100}%;background:${colors[index]}"></div></div><span class="exception-bar-count">${counts[index]}项</span></div>`).join('');
     }
     function renderExceptionStatistics() {
       const rows = filteredExceptionDetails(true);
-      const nodeOrder = ['客服','出口操作','进口单证','进口操作'];
+      const nodeOrder = ['预约','提箱','还箱','清关放行'];
+      const dateKey = document.getElementById('exceptionTimeType').value === 'ETA' ? 'etaDateValue' : 'etdDateValue';
+      const months = [...new Set(rows.map(item => item[dateKey]?.slice(0,7)).filter(Boolean))].sort();
+      const table = document.getElementById('exceptionPersonTable');
+      table.querySelector('thead').innerHTML = `<tr><th rowspan="2">节点归属</th><th rowspan="2">处理人</th>${months.map(month => `<th class="exception-month" colspan="4">${month.slice(0,4)}年${Number(month.slice(5))}月</th>`).join('')}</tr><tr>${months.map(() => '<th class="num exception-month-start">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th>').join('')}</tr>`;
       const groups = new Map();
       rows.forEach(item => {
         const key = `${item.node}|${item.handler}`;
-        if (!groups.has(key)) groups.set(key, {node:item.node,handler:item.handler,total:0,processed:0,unprocessed:0,overdue:0});
+        if (!groups.has(key)) groups.set(key, {node:item.node,handler:item.handler,months:new Map()});
         const group = groups.get(key);
-        group.total += 1;
-        group.processed += item.progress === '已结束' ? 1 : 0;
-        group.unprocessed += isExceptionUnprocessed(item) ? 1 : 0;
-        group.overdue += isExceptionOverdue(item) ? 1 : 0;
+        const month = item[dateKey]?.slice(0,7);
+        if (!month) return;
+        if (!group.months.has(month)) group.months.set(month, {total:0,processed:0,unprocessed:0,overdue:0});
+        const stats = group.months.get(month);
+        stats.total += 1;
+        stats.processed += item.progress === '已结束' ? 1 : 0;
+        stats.unprocessed += isExceptionUnprocessed(item) ? 1 : 0;
+        stats.overdue += isExceptionOverdue(item) ? 1 : 0;
       });
       const groupedRows = [...groups.values()].sort((left, right) => nodeOrder.indexOf(left.node) - nodeOrder.indexOf(right.node) || left.handler.localeCompare(right.handler, 'zh-CN'));
       const tbody = document.querySelector('#exceptionPersonTable tbody');
       if (!groupedRows.length) {
-        tbody.innerHTML = '<tr><td class="empty-cell" colspan="6">当前查询条件下暂无异常数据</td></tr>';
+        tbody.innerHTML = `<tr><td class="empty-cell" colspan="${2 + months.length * 4}">当前查询条件下暂无异常数据</td></tr>`;
         return;
       }
       tbody.innerHTML = groupedRows.map((item, index) => {
@@ -1260,7 +1260,11 @@
           while (groupedRows[index + rowSpan]?.node === item.node) rowSpan += 1;
         }
         const nodeCell = firstNodeRow ? `<td class="group-cell" rowspan="${rowSpan}"><button class="person-detail-btn" type="button" data-exception-node="${item.node}">${item.node}</button></td>` : '';
-        return `<tr>${nodeCell}<td>${item.handler}</td><td class="num">${item.total}</td><td class="num">${item.processed}</td><td class="num">${item.unprocessed}</td><td class="num${item.overdue ? ' rate bad' : ''}">${item.overdue}</td></tr>`;
+        const monthCells = months.map(month => {
+          const stats = item.months.get(month) || {total:0,processed:0,unprocessed:0,overdue:0};
+          return `<td class="num exception-month-start">${stats.total}</td><td class="num">${stats.processed}</td><td class="num">${stats.unprocessed}</td><td class="num${stats.overdue ? ' rate bad' : ''}">${stats.overdue}</td>`;
+        }).join('');
+        return `<tr>${nodeCell}<td>${item.handler}</td>${monthCells}</tr>`;
       }).join('');
     }
     function renderExceptionReport() {
