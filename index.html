@@ -1616,6 +1616,10 @@
       {label:'FCL', value:98, unit:'单'},
       {label:'LCL', value:100, unit:'单'}
     ];
+    const importDocumentFeu = [
+      {label:'FCL', value:80, unit:'FEU'},
+      {label:'CONSOL', value:140, unit:'FEU'}
+    ];
     const roleConfigs = {
       '客服': {
         scale:1, ticketTypes:['fcl','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceTickets:267, serviceShares:[56,23,21],
@@ -1642,9 +1646,9 @@
         detailLabel:'出口操作（整箱）', detailCounts:[['fcl','FCL总数']]
       },
       '进口单证': {
-        scale:.74, ticketTypes:['lcl'], metrics:['tickets'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceShares:[44,29,27],
+        scale:.74, ticketTypes:['lcl'], metrics:['tickets','feu'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceShares:[44,29,27],
         organizations:['整箱操作组','文件操作组','派送操作组','海外操作组','深圳拼箱组'],
-        kpis:[['总订单数量',198,'单',importDocumentOrders,0],['总箱量',220,'FEU',[{label:'FCL',value:80,unit:'FEU'},{label:'CONSOL',value:140,unit:'FEU'}],0]],
+        kpis:[['总订单数量',198,'单',importDocumentOrders,0],['总箱量',220,'FEU',importDocumentFeu,0]],
         detailLabel:'进口单证', detailCounts:[['total','订单总数'],['fcl','FCL总数'],['lcl','LCL总数']]
       },
       '进口操作': {
@@ -1694,30 +1698,38 @@
     const datePopover = document.getElementById('datePopover');
     const rangeTrigger = document.getElementById('rangeTrigger');
 
+    function allocateEmployeeTotal(key, total) {
+      const baseTotal = baseEmployeeData.reduce((sum, item) => sum + item[key], 0);
+      let cumulative = 0;
+      let allocated = 0;
+      // 按累计占比取整，避免逐人取整造成合计差异。
+      return baseEmployeeData.map(item => {
+        cumulative += item[key];
+        const target = Math.round(total * cumulative / baseTotal);
+        const value = target - allocated;
+        allocated = target;
+        return value;
+      });
+    }
     function roleEmployeeData() {
       const config = roleConfigs[currentRole];
       const viewFactor = currentTimeFactor * (workProcessingOnly ? .62 : 1);
       const factor = config.scale * viewFactor;
-      const importLclTotal = Math.round(importDocumentOrders.find(order => order.label === 'LCL').value * viewFactor);
-      const baseLclTotal = baseEmployeeData.reduce((sum, item) => sum + item.lclTickets, 0);
-      let cumulativeLcl = 0;
-      let allocatedLcl = 0;
-      return baseEmployeeData.map(item => {
-        let lclTickets = config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0;
-        if (currentRole === '进口单证') {
-          // 按累计占比取整，保证员工票数合计与 LCL 订单数一致。
-          cumulativeLcl += item.lclTickets;
-          const target = Math.round(importLclTotal * cumulativeLcl / baseLclTotal);
-          lclTickets = target - allocatedLcl;
-          allocatedLcl = target;
-        }
+      let importLcl;
+      let importFeu;
+      if (currentRole === '进口单证') {
+        const lcl = importDocumentOrders.find(order => order.label === 'LCL');
+        importLcl = allocateEmployeeTotal('lclTickets', Math.round(lcl.value * viewFactor));
+        importFeu = allocateEmployeeTotal('feu', scaledBreakdownTotal(importDocumentFeu, viewFactor));
+      }
+      return baseEmployeeData.map((item, index) => {
         return {
           name:item.name,
-          feu:Math.max(0, Math.round(item.feu * factor)),
+          feu:importFeu?.[index] ?? Math.max(0, Math.round(item.feu * factor)),
           cbm:Math.max(0, Math.round(item.cbm * factor)),
           fclTickets:config.ticketTypes.includes('fcl') ? Math.max(0, Math.round(item.fclTickets * factor)) : 0,
           consolTickets:config.ticketTypes.includes('consol') ? Math.max(0, Math.round(item.consolTickets * factor)) : 0,
-          lclTickets
+          lclTickets:importLcl?.[index] ?? (config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0)
         };
       }).sort((a, b) => {
         const left = currentMetric === 'tickets' ? a.fclTickets + a.consolTickets + a.lclTickets : a[currentMetric];
@@ -1734,6 +1746,9 @@
       organizationSelect.innerHTML = `<option value="">所属组织：全部</option>${[...config.organizations, '未分配组织'].map(name => `<option>${name}</option>`).join('')}`;
       document.getElementById('cargoTypeSelect').selectedIndex = config.typeIndex;
     }
+    function scaledBreakdownTotal(items, factor) {
+      return items.reduce((sum, item) => sum + Math.round(item.value * factor), 0);
+    }
     function renderRoleView() {
       const config = roleConfigs[currentRole];
       const viewFactor = currentTimeFactor * (workProcessingOnly ? .62 : 1);
@@ -1747,7 +1762,7 @@
         card.hidden = !kpi;
         if (!kpi) return;
         document.getElementById(`roleKpiLabel${index+1}`).textContent = kpi[0];
-        const kpiValue = Array.isArray(kpi[3]) ? kpi[3].reduce((sum, item) => sum + Math.round(item.value * viewFactor), 0) : kpi[1] * viewFactor;
+        const kpiValue = Array.isArray(kpi[3]) ? scaledBreakdownTotal(kpi[3], viewFactor) : kpi[1] * viewFactor;
         if (currentRole === '进口单证' && index === 0) serviceTotal = kpiValue;
         document.getElementById(`roleKpiValue${index+1}`).innerHTML = `${formatMetric(kpiValue, kpi[4] || 0)}<span class="kpi-unit">${kpi[2]}</span>`;
         const breakdown = document.getElementById(`roleKpiBreakdown${index+1}`);
