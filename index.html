@@ -296,16 +296,17 @@
     .panel.is-expanded .person-rate-chart { width: 100%; min-width: 760px; height: calc(100vh - 105px); }
 
     .chart-switch { display: inline-flex; height: 28px; border: 1px solid #bcc6d3; border-radius: 4px; overflow: hidden; }
+    .chart-switch[hidden] { display: none; }
     .chart-switch button { min-width: 50px; padding: 0 9px; border: 0; border-right: 1px solid #d6dce4; background: #fff; color: #536075; font-size: 12px; }
     .chart-switch button:last-child { border-right: 0; }
     .chart-switch button.active { color: #fff; background: var(--navy); }
     .vertical-chart-wrap { overflow-x: auto; padding: 14px 14px 10px; }
-    .vertical-chart { min-width: 850px; height: 246px; display: flex; align-items: stretch; gap: 13px; }
-    .vbar-item { width: 58px; flex: 0 0 58px; display: grid; grid-template-rows: 1fr 28px; gap: 7px; text-align: center; }
+    .vertical-chart { min-width: 690px; height: 246px; display: flex; align-items: stretch; gap: 4px; }
+    .vbar-item { flex: 1 0 49px; display: grid; grid-template-rows: 1fr 28px; gap: 7px; text-align: center; }
     .vbar-area { min-height: 0; display: flex; align-items: end; justify-content: center; border-bottom: 1px solid #cfd6df; }
     .vbar { position: relative; width: 32px; min-height: 4px; background: var(--blue); transition: height .3s ease; }
     .vbar-value { position: absolute; left: 50%; top: -21px; transform: translateX(-50%); color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .vbar-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vbar-name { font-size: 12px; line-height: 14px; white-space: normal; }
     .vbar-stack { position: relative; width: 38px; min-height: 8px; display: flex; flex-direction: column; justify-content: end; }
     .vbar-segment { display: grid; place-items: center; min-height: 18px; color: #fff; font-size: 10px; font-weight: 700; overflow: hidden; }
     .vbar-segment.lcl { background: var(--chart-2); }
@@ -373,23 +374,47 @@
     }
     td { height: 44px; padding: 0 13px; border-bottom: 1px solid #edf0f3; }
     #workTable .group-cell, #timeTable .group-cell, #exceptionPersonTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
-    #workTable { isolation: isolate; }
-    #workTable thead tr:first-child th { top: 0; z-index: 3; text-align: center; }
-    #workTable thead tr:first-child th:first-child, #workTable thead tr:first-child th:nth-child(2) { text-align: left; }
-    #workTable thead tr:nth-child(2) th { top: 42px; z-index: 2; min-width: 78px; padding: 0 10px; text-align: right; border-right: 1px solid #e9eef4; }
-    #workTable tbody td:not(.sticky-org):not(.sticky-owner) { min-width: 78px; padding: 0 10px; border-right: 1px solid #eef2f6; }
-    #workTable .month-group { border-left: 1px solid #cbd5e1; border-right: 1px solid #d8e0e9; background: #f4f7fa; }
-    #workTable .month-start { border-left: 2px solid #cbd5e1 !important; }
-    #workTable .month-alt { background: #fafcff; }
-    #workTable thead .month-alt { background: #f1f5f9; }
-    #workTable .total-start { border-left: 2px solid #94a3b8 !important; }
-    #workTable .total-cell { background: #f1f5f9; font-weight: 700; }
-    #workTable .sticky-org { position: sticky; left: 0; min-width: 128px; width: 128px; background: #fbfdff; }
-    #workTable .sticky-owner { position: sticky; left: 128px; min-width: 110px; width: 110px; background: #fbfdff; box-shadow: 2px 0 4px rgba(42, 67, 96, .1); }
-    #workTable tbody td.sticky-org, #workTable tbody td.sticky-owner { z-index: 5; }
-    #workTable thead tr:first-child th.sticky-org, #workTable thead tr:first-child th.sticky-owner { z-index: 20; background: #f6f8fa; }
-    #workTable thead tr:first-child th.month-group { z-index: 2; }
-    #workTable tbody tr:hover .sticky-org, #workTable tbody tr:hover .sticky-owner { background: #f7fbfd; }
+    #workloadTablePanel .panel-head { min-height: 54px; height: auto; gap: 8px; padding: 10px 15px; flex-wrap: wrap; }
+    #workloadTablePanel .table-tools { flex-wrap: wrap; }
+    #workSummaryLabel { height: 30px; font-size: 13px; }
+    #workSummaryLabel input { width: 15px; flex: none; accent-color: #555; }
+    #workSummaryLabel:has(:checked) { background: #fff3e3; color: #333; border-color: #e4c5a1; }
+    #employeeView { max-height: 62vh; }
+    #workTable {
+      --org-width: 128px;
+      --owner-width: 102px;
+      --total-width: 98px;
+      isolation: isolate;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    #workTable th, #workTable td { padding: 0 10px; border-bottom: 1px solid #e6e6e6; color: #292929; }
+    #workTable th { height: 36px; background: #f0f0f0; text-align: center; z-index: 3; }
+    #workTable thead tr:nth-child(2) th { top: 36px; height: 32px; font-weight: 500; }
+    #workTable th.num { text-align: right; }
+    #workTable td { height: 40px; background-color: #fff; }
+    #workTable .month-start { border-left: 1px solid #d9d9d9; }
+    #workTable td.month-alt { background-color: #fafafa; }
+    #workTable .sticky-org, #workTable .sticky-owner, #workTable .total-cell { position: sticky; z-index: 2; }
+    #workTable .sticky-org { left: 0; background: #f8f8f8; border-right: 1px solid #dedede; }
+    #workTable .sticky-owner { left: var(--org-width); font-weight: 500; }
+    #workTable .total-cell { background-color: #f7f7f7; font-weight: 600; }
+    #workTable .total-end { box-shadow: 3px 0 4px -2px #0002; }
+    #workTable thead .sticky-org, #workTable thead .sticky-owner, #workTable thead .total-cell { z-index: 5; background: #f0f0f0; font-weight: 600; }
+    #workTable .group-start td { border-top: 1px solid #d7d7d7; }
+    #workTable .missing { color: #a5a5a5; }
+    #workTable .org-total td, #workTable .grand-total td { background-color: #fff3e3; font-weight: 600; }
+    #workTable .org-total .num:not(.missing), #workTable .grand-total .num:not(.missing) { color: #c45b00; }
+    #workTable .grand-total .sticky-org { text-align: center; }
+    #workTable tbody tr:not(.org-total, .grand-total):hover td:not(.sticky-org) { background-color: #f1f1f1; }
+    @media (max-width: 760px) {
+      #workTable { --org-width: 108px; --owner-width: 88px; }
+      #workTable th, #workTable td { padding: 0 6px; }
+      #workTable .total-cell { position: static; }
+      #workTable thead .total-cell { position: sticky; z-index: 3; left: auto !important; }
+    }
     tbody tr:hover { background: #f7fbfd; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .rate { font-weight: 700; color: var(--green); }
@@ -654,7 +679,10 @@
         <section class="panel table-panel" id="workloadTablePanel">
           <div class="panel-head">
             <span class="panel-title">业务量明细</span>
-            <div class="table-tools"><button class="expand-btn" id="expandTable" type="button" title="全屏查看列表" aria-label="全屏查看列表">⛶</button></div>
+            <div class="table-tools">
+              <label class="processing-only" id="workSummaryLabel"><input type="checkbox" id="workOrgSummary">组织汇总</label>
+              <button class="expand-btn" id="expandTable" type="button" title="全屏查看列表" aria-label="全屏查看列表">⛶</button>
+            </div>
           </div>
           <div class="table-wrap" id="employeeView">
             <table id="workTable">
@@ -1584,6 +1612,10 @@
     }));
 
     const modeData = { year:{ label:'本年', factor:1 }, today:{ label:'今天', factor:1 }, 7:{ label:'未来7天', factor:.61 }, 15:{ label:'未来15天', factor:1.23 } };
+    const importDocumentOrders = [
+      {label:'FCL', value:98, unit:'单'},
+      {label:'LCL', value:100, unit:'单'}
+    ];
     const roleConfigs = {
       '客服': {
         scale:1, ticketTypes:['fcl','lcl'], metrics:['feu','cbm','tickets'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceTickets:267, serviceShares:[56,23,21],
@@ -1610,9 +1642,9 @@
         detailLabel:'出口操作（整箱）', detailCounts:[['fcl','FCL总数']]
       },
       '进口单证': {
-        scale:.74, ticketTypes:['fcl','consol','lcl'], metrics:['feu','tickets'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceTickets:235, serviceShares:[44,29,27],
+        scale:.74, ticketTypes:['lcl'], metrics:['tickets'], defaultMetric:'tickets', typeIndex:0, showServiceChart:true, serviceShares:[44,29,27],
         organizations:['整箱操作组','文件操作组','派送操作组','海外操作组','深圳拼箱组'],
-        kpis:[['总订单数量',235,'单',{fcl:98,consol:37,lcl:100},0],['总箱量',220,'FEU',[{label:'FCL',value:80,unit:'FEU'},{label:'CONSOL',value:140,unit:'FEU'}],0]],
+        kpis:[['总订单数量',198,'单',importDocumentOrders,0],['总箱量',220,'FEU',[{label:'FCL',value:80,unit:'FEU'},{label:'CONSOL',value:140,unit:'FEU'}],0]],
         detailLabel:'进口单证', detailCounts:[['total','订单总数'],['fcl','FCL总数'],['lcl','LCL总数']]
       },
       '进口操作': {
@@ -1631,21 +1663,21 @@
     ];
     const workGroupData = [
       {month:1,day:8,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:8,consol:2,lcl:4,feu:18.5,cbm:42.6},
-      {month:1,day:16,employee:'刘芳',code:'ZYWL',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:1,lcl:7,feu:12,cbm:76.8},
+      {month:1,day:16,employee:'张伟',code:'ZYWL',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:1,lcl:7,feu:12,cbm:76.8},
       {month:1,day:23,employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'VANCOUVER, BC',destination:'CAVAN',shipping:'CO',fcl:6,consol:3,lcl:5,feu:15.5,cbm:58.2},
-      {month:2,day:6,employee:'刘芳',code:'CN0018',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:7,consol:2,lcl:4,feu:16,cbm:44.5},
+      {month:2,day:6,employee:'李娜',code:'CN0018',origin:'QINGDAO',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:7,consol:2,lcl:4,feu:16,cbm:44.5},
       {month:2,day:19,employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:4,consol:4,lcl:6,feu:13.5,cbm:69.4},
-      {month:3,day:11,employee:'周明',code:'AX0032',origin:'QINGDAO',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:9,consol:1,lcl:3,feu:20.5,cbm:36.7},
+      {month:3,day:11,employee:'王强',code:'AX0032',origin:'QINGDAO',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:9,consol:1,lcl:3,feu:20.5,cbm:36.7},
       {month:3,day:26,employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'CO',fcl:5,consol:3,lcl:6,feu:14,cbm:71.2},
       {month:5,day:9,employee:'刘芳',code:'ZYWL',origin:'YANTIAN',delivery:'LOS ANGELES, CA',destination:'USLAX',shipping:'C',fcl:6,consol:2,lcl:8,feu:14.5,cbm:88.3},
-      {month:5,day:21,employee:'陈静',code:'DFMY',origin:'NINGBO',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:8,consol:2,lcl:5,feu:19,cbm:55.6},
+      {month:5,day:21,employee:'孙洁',code:'DFMY',origin:'NINGBO',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:8,consol:2,lcl:5,feu:19,cbm:55.6},
       {month:6,day:5,employee:'周明',code:'VS0001',origin:'SHANGHAI',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:4,lcl:7,feu:16.5,cbm:79.8},
       {month:6,day:18,employee:'未分配员工',code:'-',origin:'-',delivery:'-',destination:'-',shipping:'-',fcl:2,consol:1,lcl:5,feu:6,cbm:61.4},
-      {month:8,day:7,employee:'赵敏',code:'ANWL',origin:'TIANJIN',delivery:'CHICAGO, IL',destination:'USCHI',shipping:'CO',fcl:6,consol:3,lcl:4,feu:15,cbm:48.9},
+      {month:8,day:7,employee:'吴倩',code:'ANWL',origin:'TIANJIN',delivery:'CHICAGO, IL',destination:'USCHI',shipping:'CO',fcl:6,consol:3,lcl:4,feu:15,cbm:48.9},
       {month:8,day:24,employee:'陈静',code:'HTGJ',origin:'XIAMEN',delivery:'HAMBURG',destination:'DEHAM',shipping:'F',fcl:7,consol:2,lcl:5,feu:17.5,cbm:57.3},
-      {month:10,day:10,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'VANCOUVER, BC',destination:'CAVAN',shipping:'C',fcl:6,consol:2,lcl:9,feu:15,cbm:96.5},
-      {month:10,day:28,employee:'周明',code:'VS0001',origin:'YANTIAN',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:8,consol:2,lcl:4,feu:18.5,cbm:46.2},
-      {month:12,day:15,employee:'刘芳',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:7,consol:2,lcl:6,feu:17,cbm:67.8},
+      {month:10,day:10,employee:'张伟',code:'CN0018',origin:'SHANGHAI',delivery:'VANCOUVER, BC',destination:'CAVAN',shipping:'C',fcl:6,consol:2,lcl:9,feu:15,cbm:96.5},
+      {month:10,day:28,employee:'周宁',code:'VS0001',origin:'YANTIAN',delivery:'ROTTERDAM',destination:'NLRTM',shipping:'F',fcl:8,consol:2,lcl:4,feu:18.5,cbm:46.2},
+      {month:12,day:15,employee:'李娜',code:'CN0018',origin:'SHANGHAI',delivery:'LONG BEACH, CA',destination:'USLGB',shipping:'F',fcl:7,consol:2,lcl:6,feu:17,cbm:67.8},
       {month:12,day:18,employee:'周明',code:'VS0001',origin:'NINGBO',delivery:'HOUSTON, TX',destination:'USHOU',shipping:'C',fcl:5,consol:3,lcl:8,feu:15.5,cbm:91.6},
       {month:12,day:22,employee:'陈静',code:'HTGJ',origin:'SHENZHEN',delivery:'SINGAPORE',destination:'SGSIN',shipping:'CO',fcl:4,consol:4,lcl:7,feu:14,cbm:82.4},
       {month:12,day:30,employee:'赵敏',code:'ANWL',origin:'DALIAN',delivery:'SEATTLE, WA',destination:'USSEA',shipping:'F',fcl:8,consol:2,lcl:5,feu:19.5,cbm:58.7},
@@ -1664,15 +1696,28 @@
 
     function roleEmployeeData() {
       const config = roleConfigs[currentRole];
+      const viewFactor = currentTimeFactor * (workProcessingOnly ? .62 : 1);
+      const factor = config.scale * viewFactor;
+      const importLclTotal = Math.round(importDocumentOrders.find(order => order.label === 'LCL').value * viewFactor);
+      const baseLclTotal = baseEmployeeData.reduce((sum, item) => sum + item.lclTickets, 0);
+      let cumulativeLcl = 0;
+      let allocatedLcl = 0;
       return baseEmployeeData.map(item => {
-        const factor = config.scale * currentTimeFactor * (workProcessingOnly ? .62 : 1);
+        let lclTickets = config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0;
+        if (currentRole === '进口单证') {
+          // 按累计占比取整，保证员工票数合计与 LCL 订单数一致。
+          cumulativeLcl += item.lclTickets;
+          const target = Math.round(importLclTotal * cumulativeLcl / baseLclTotal);
+          lclTickets = target - allocatedLcl;
+          allocatedLcl = target;
+        }
         return {
           name:item.name,
           feu:Math.max(0, Math.round(item.feu * factor)),
           cbm:Math.max(0, Math.round(item.cbm * factor)),
           fclTickets:config.ticketTypes.includes('fcl') ? Math.max(0, Math.round(item.fclTickets * factor)) : 0,
           consolTickets:config.ticketTypes.includes('consol') ? Math.max(0, Math.round(item.consolTickets * factor)) : 0,
-          lclTickets:config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0
+          lclTickets
         };
       }).sort((a, b) => {
         const left = currentMetric === 'tickets' ? a.fclTickets + a.consolTickets + a.lclTickets : a[currentMetric];
@@ -1686,7 +1731,7 @@
     function updateRoleFilters() {
       const config = roleConfigs[currentRole];
       const organizationSelect = document.getElementById('organizationSelect');
-      organizationSelect.innerHTML = `<option>所属组织：全部</option>${config.organizations.map(name => `<option>${name}</option>`).join('')}`;
+      organizationSelect.innerHTML = `<option value="">所属组织：全部</option>${[...config.organizations, '未分配组织'].map(name => `<option>${name}</option>`).join('')}`;
       document.getElementById('cargoTypeSelect').selectedIndex = config.typeIndex;
     }
     function renderRoleView() {
@@ -1695,6 +1740,7 @@
       const kpiWrap = document.getElementById('roleKpis');
       kpiWrap.classList.remove('count-1', 'count-2', 'count-3');
       kpiWrap.classList.add(`count-${config.kpis.length}`);
+      let serviceTotal = Math.round(config.serviceTickets * viewFactor);
       [0,1,2].forEach(index => {
         const card = document.getElementById(`roleKpi${index+1}`);
         const kpi = config.kpis[index];
@@ -1702,6 +1748,7 @@
         if (!kpi) return;
         document.getElementById(`roleKpiLabel${index+1}`).textContent = kpi[0];
         const kpiValue = Array.isArray(kpi[3]) ? kpi[3].reduce((sum, item) => sum + Math.round(item.value * viewFactor), 0) : kpi[1] * viewFactor;
+        if (currentRole === '进口单证' && index === 0) serviceTotal = kpiValue;
         document.getElementById(`roleKpiValue${index+1}`).innerHTML = `${formatMetric(kpiValue, kpi[4] || 0)}<span class="kpi-unit">${kpi[2]}</span>`;
         const breakdown = document.getElementById(`roleKpiBreakdown${index+1}`);
         const breakdownItems = Array.isArray(kpi[3]) ? kpi[3].map(item => `${item.label} ${formatMetric(item.value * viewFactor, 0)}${item.unit}`) : kpi[3] ? [
@@ -1712,7 +1759,7 @@
         breakdown.textContent = breakdownItems.join('  /  ');
         breakdown.hidden = !kpi[3];
       });
-      document.getElementById('serviceTotal').textContent = Math.round(config.serviceTickets * viewFactor).toLocaleString('zh-CN');
+      document.getElementById('serviceTotal').textContent = formatMetric(serviceTotal);
       document.getElementById('serviceChartPanel').hidden = !config.showServiceChart;
       document.getElementById('dashboardCharts').classList.toggle('single', !config.showServiceChart);
       if (config.showServiceChart) {
@@ -1722,6 +1769,7 @@
         document.getElementById('serviceShare3').textContent = `${share3}%`;
         document.getElementById('serviceDonut').style.background = `conic-gradient(var(--chart-1) 0 ${share1}%, var(--chart-3) ${share1}% ${share1 + share2}%, var(--chart-2) ${share1 + share2}% 100%)`;
       }
+      document.getElementById('chartMetric').hidden = config.metrics.length === 1;
       document.querySelectorAll('#chartMetric button').forEach(button => {
         button.hidden = !config.metrics.includes(button.dataset.metric);
       });
@@ -1740,73 +1788,127 @@
       const config = roleConfigs[currentRole];
       const metrics = [];
       if (currentRole === '进口单证' || currentRole === '进口操作') {
-        metrics.push({key:'fclFeu',label:'FCL(FEU)',totalLabel:'FCL(FEU)',precision:0,value:item => Math.round(item.feu * item.fcl / (item.fcl + item.consol))});
-        metrics.push({key:'consolFeu',label:'CONSOL(FEU)',totalLabel:'CONSOL(FEU)',precision:0,value:item => Math.round(item.feu) - Math.round(item.feu * item.fcl / (item.fcl + item.consol))});
-        metrics.push({key:'typeTickets',label:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',totalLabel:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',precision:0,value:item => item.lcl});
+        metrics.push({key:'fclFeu',label:'FCL(FEU)',precision:0,value:item => Math.round(item.feu * item.fcl / (item.fcl + item.consol))});
+        metrics.push({key:'consolFeu',label:'CONSOL(FEU)',precision:0,value:item => Math.round(item.feu) - Math.round(item.feu * item.fcl / (item.fcl + item.consol))});
+        metrics.push({key:'typeTickets',label:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',precision:0,value:item => item.lcl});
         return metrics;
       }
-      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' : currentRole === '出口操作（整箱）' ? 'FCL(FEU)' : 'FEU',totalLabel:'FEU总数',precision:0,value:item => item.feu});
-      if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'CBM',totalLabel:'CBM总数',precision:3,value:item => item.cbm});
-      metrics.push({key:'tickets',label:'总票数',totalLabel:'总票数',precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
+      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' : currentRole === '出口操作（整箱）' ? 'FCL(FEU)' : 'FEU',precision:1,value:item => item.feu});
+      if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'CBM',precision:3,value:item => item.cbm});
+      metrics.push({key:'tickets',label:'总票数',precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
       return metrics;
     }
     function workOrganization(employee) {
       if (employee === '未分配员工') return '未分配组织';
-      const employees = ['刘芳','周明','陈静','赵敏'];
+      const teams = [
+        ['刘芳', '张伟', '李娜'],
+        ['周明', '王强', '周宁'],
+        ['陈静', '孙洁'],
+        ['赵敏', '吴倩']
+      ];
       const organizations = roleConfigs[currentRole].organizations;
-      return organizations[Math.max(0, employees.indexOf(employee)) % organizations.length];
+      const teamIndex = teams.findIndex(team => team.includes(employee));
+      return teamIndex < 0 ? '未分配组织' : organizations[teamIndex % organizations.length];
     }
+    function summarizeWorkRows(records, metrics) {
+      const totals = metrics.map(() => 0);
+      const months = new Map();
+      records.forEach(record => {
+        if (!months.has(record.month)) months.set(record.month, metrics.map(() => 0));
+        const values = months.get(record.month);
+        record.values.forEach((value, index) => {
+          values[index] += value;
+          totals[index] += value;
+        });
+      });
+      return {totals, months};
+    }
+
     function renderWorkGroupTable() {
       const config = roleConfigs[currentRole];
       const table = document.getElementById('workTable');
+      const selectedOrg = document.getElementById('organizationSelect').value;
+      const showSummary = document.getElementById('workOrgSummary').checked;
       const metrics = workPivotMetrics();
       const source = workGroupData.filter(item => {
         const value = workDateValue(item);
         const processingMatch = !workProcessingOnly || (item.month + item.day) % 3 !== 0;
-        return value >= workRangeStart && value <= workRangeEnd && processingMatch;
+        return value >= workRangeStart && value <= workRangeEnd && processingMatch &&
+          (!selectedOrg || workOrganization(item.employee) === selectedOrg);
+      }).map(item => {
+        const values = metrics.map(metric => {
+          const scaled = metric.value(item) * config.scale;
+          return metric.precision === 0 ? Math.round(scaled) : scaled;
+        });
+        return {month:item.month, employee:item.employee, organization:workOrganization(item.employee), values};
       });
-      const months = [...new Set(source.map(item => item.month))].sort((left, right) => left - right);
-      const monthHeaders = months.map(month => `<th class="month-group" colspan="${metrics.length}">${workNaturalYear}年${month}月</th>`).join('');
-      const metricHeaders = months.map((month, monthIndex) => metrics.map((metric, metricIndex) => `<th class="num${metricIndex === 0 ? ' month-start' : ''}${monthIndex % 2 ? ' month-alt' : ''}">${metric.label}</th>`).join('')).join('');
-      const totalMetricHeaders = metrics.map((metric, metricIndex) => `<th class="num${metricIndex === 0 ? ' total-start' : ''}">${metric.totalLabel}</th>`).join('');
-      table.querySelector('thead').innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th>${monthHeaders}<th class="month-group" colspan="${metrics.length}">合计</th></tr><tr>${metricHeaders}${totalMetricHeaders}</tr>`;
+      const months = [];
+      for (let month = 1; month <= 12; month += 1) {
+        const period = `${workNaturalYear}-${String(month).padStart(2, '0')}`;
+        if (period >= workRangeStart.slice(0, 7) && period <= workRangeEnd.slice(0, 7)) months.push(month);
+      }
+      const totalAttributes = index => {
+        const end = index === metrics.length - 1 ? ' total-end' : '';
+        return `class="num total-cell${end}" style="left:calc(var(--org-width) + var(--owner-width) + ${index} * var(--total-width))"`;
+      };
+      const monthClass = (monthIndex, metricIndex) =>
+        `num${metricIndex === 0 ? ' month-start' : ''}${monthIndex % 2 ? ' month-alt' : ''}`;
+      const monthHeaders = months.map(month =>
+        `<th class="month-start" colspan="${metrics.length}">${workNaturalYear}年${month}月</th>`
+      ).join('');
+      const metricHeaders = months.map((month, index) => metrics.map((metric, column) =>
+        `<th class="${monthClass(index, column)}">${metric.label}</th>`
+      ).join('')).join('');
+      const totals = metrics.map((metric, index) => `<th ${totalAttributes(index)}>${metric.label}</th>`).join('');
+      const columnCount = 2 + metrics.length * (months.length + 1);
+      const monthWidth = 82;
+      table.style.minWidth = `calc(var(--org-width) + var(--owner-width) + ${metrics.length} * var(--total-width) + ${months.length * metrics.length * monthWidth}px)`;
+      table.querySelector('colgroup')?.remove();
+      table.insertAdjacentHTML('afterbegin', `<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)"><col span="${metrics.length}" style="width:var(--total-width)">${months.length ? `<col span="${months.length * metrics.length}">` : ''}</colgroup>`);
+      table.querySelector('thead').innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th><th class="total-cell total-end" style="left:calc(var(--org-width) + var(--owner-width))" colspan="${metrics.length}">期间合计</th>${monthHeaders}</tr><tr>${totals}${metricHeaders}</tr>`;
+      const body = table.querySelector('tbody');
       if (!source.length) {
-        table.querySelector('tbody').innerHTML = `<tr><td class="empty-cell" colspan="${2 + metrics.length}">当前ETD时间范围内暂无业务量数据</td></tr>`;
+        body.innerHTML = `<tr><td class="empty-cell" colspan="${columnCount}">当前筛选条件下暂无业务量数据</td></tr>`;
         return;
       }
-      const groups = new Map();
-      source.forEach(item => {
-        const organization = workOrganization(item.employee);
-        const key = `${organization}|${item.employee}`;
-        if (!groups.has(key)) groups.set(key, {organization,employee:item.employee,months:new Map(),totals:Object.fromEntries(metrics.map(metric => [metric.key,0]))});
-        const row = groups.get(key);
-        if (!row.months.has(item.month)) row.months.set(item.month, Object.fromEntries(metrics.map(metric => [metric.key,0])));
-        const monthValues = row.months.get(item.month);
-        metrics.forEach(metric => {
-          const scaled = metric.value(item) * config.scale;
-          const value = metric.precision === 0 ? Math.round(scaled) : scaled;
-          monthValues[metric.key] += value;
-          row.totals[metric.key] += value;
-        });
-      });
-      const organizationOrder = [...config.organizations, '未分配组织'];
-      const rows = [...groups.values()].sort((left, right) => organizationOrder.indexOf(left.organization) - organizationOrder.indexOf(right.organization) || left.employee.localeCompare(right.employee, 'zh-CN'));
-      table.querySelector('tbody').innerHTML = rows.map((row, index) => {
-        const firstOrganization = index === 0 || rows[index - 1].organization !== row.organization;
-        let organizationSpan = 0;
-        if (firstOrganization) {
-          organizationSpan = 1;
-          while (rows[index + organizationSpan]?.organization === row.organization) organizationSpan += 1;
-        }
-        const organizationCell = firstOrganization ? `<td class="group-cell sticky-org" rowspan="${organizationSpan}">${row.organization}</td>` : '';
-        const monthCells = months.map((month, monthIndex) => {
+      const groups = [...config.organizations, '未分配组织'].map(organization => {
+        const records = source.filter(item => item.organization === organization);
+        const employees = [...new Set(records.map(item => item.employee))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+        const rows = employees.map(employee => ({
+          employee, ...summarizeWorkRows(records.filter(item => item.employee === employee), metrics)
+        }));
+        return {organization, records, rows};
+      }).filter(group => group.rows.length);
+      function cells(row) {
+        const totalCells = row.totals.map((value, index) =>
+          `<td ${totalAttributes(index)}>${formatMetric(value, metrics[index].precision)}</td>`
+        ).join('');
+        const monthCells = months.map((month, index) => {
           const values = row.months.get(month);
-          return values ? metrics.map((metric, metricIndex) => `<td class="num${metricIndex === 0 ? ' month-start' : ''}${monthIndex % 2 ? ' month-alt' : ''}">${formatMetric(values[metric.key], metric.precision)}</td>`).join('') : metrics.map((metric, metricIndex) => `<td class="${metricIndex === 0 ? 'month-start' : ''}${monthIndex % 2 ? ' month-alt' : ''}"></td>`).join('');
+          return metrics.map((metric, column) => {
+            const value = values ? formatMetric(values[column], metric.precision) : '—';
+            return `<td class="${monthClass(index, column)}${values ? '' : ' missing'}">${value}</td>`;
+          }).join('');
         }).join('');
-        const totalCells = metrics.map((metric, metricIndex) => `<td class="num total-cell${metricIndex === 0 ? ' total-start' : ''}">${formatMetric(row.totals[metric.key], metric.precision)}</td>`).join('');
-        return `<tr>${organizationCell}<td class="group-cell sticky-owner">${row.employee}</td>${monthCells}${totalCells}</tr>`;
-      }).join('');
+        return totalCells + monthCells;
+      }
+      const html = [];
+      groups.forEach(group => {
+        const span = group.rows.length + Number(showSummary);
+        group.rows.forEach((row, index) => {
+          const org = index === 0 ? `<td class="group-cell sticky-org" rowspan="${span}">${group.organization}</td>` : '';
+          html.push(`<tr class="${index === 0 ? 'group-start' : ''}">${org}<td class="sticky-owner">${row.employee}</td>${cells(row)}</tr>`);
+        });
+        if (showSummary) {
+          html.push(`<tr class="org-total"><td class="sticky-owner">汇总</td>${cells(summarizeWorkRows(group.records, metrics))}</tr>`);
+        }
+      });
+      if (showSummary) {
+        html.push(`<tr class="grand-total"><td class="sticky-org" colspan="2">明细合计</td>${cells(summarizeWorkRows(source, metrics))}</tr>`);
+      }
+      body.innerHTML = html.join('');
     }
+    document.getElementById('workOrgSummary').addEventListener('change', renderWorkGroupTable);
     function applyWorkMode(mode, notify = true) {
       const buttons = [...document.querySelectorAll('#workMode button')];
       buttons.forEach(item => item.classList.toggle('active', item.dataset.mode === mode));
@@ -1880,13 +1982,12 @@
       const ticketTypes = roleConfigs[currentRole].ticketTypes;
       ticketLegend.querySelectorAll('[data-ticket-type]').forEach(item => {
         item.hidden = !ticketTypes.includes(item.dataset.ticketType);
-        if (item.dataset.ticketType === 'lcl') item.lastChild.textContent = currentRole === '进口操作' ? '端到端' : 'LCL';
+        if (item.dataset.ticketType === 'lcl') item.lastChild.textContent = currentRole === '进口操作' ? '端到端' : currentRole === '进口单证' ? 'LCL票数' : 'LCL';
       });
       const values = employeeData.map(item => ticketMode ? item.fclTickets + item.consolTickets + item.lclTickets : item[metric]);
       const max = Math.max(1, ...values);
       const unit = { feu:'FEU', cbm:'CBM' }[metric];
-      const colors = ['#5470c6','#91cc75','#fac858'];
-      document.getElementById('employeeChart').innerHTML = employeeData.map((item, index) => {
+      document.getElementById('employeeChart').innerHTML = employeeData.map(item => {
         if (ticketMode) {
           const total = item.fclTickets + item.consolTickets + item.lclTickets;
           const height = Math.max(40, Math.round(total / max * maxBarHeight));
@@ -1895,7 +1996,7 @@
           return `<div class="vbar-item"><div class="vbar-area"><div class="vbar-stack" style="height:${height}px"><span class="vbar-total">${singleType ? '' : '总'}${total}票</span>${segment('lcl', item.lclTickets)}${segment('consol', item.consolTickets)}${segment('fcl', item.fclTickets)}</div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
         }
         const height = Math.max(8, Math.round(item[metric] / max * maxBarHeight));
-        return `<div class="vbar-item"><div class="vbar-area"><div class="vbar" style="height:${height}px;background:${colors[index % 3]}"><span class="vbar-value">${item[metric]}${unit}</span></div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
+        return `<div class="vbar-item"><div class="vbar-area"><div class="vbar" style="height:${height}px;background:var(--chart-1)"><span class="vbar-value">${item[metric]}${unit}</span></div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
       }).join('');
     }
     document.querySelectorAll('#chartMetric button').forEach(button => button.addEventListener('click', () => {
