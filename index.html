@@ -248,12 +248,12 @@
     .weekly-summary-head span { color: var(--muted); font-size: 12px; }
     #exceptionWeeklyKpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     #exceptionWeeklyKpis .kpi { min-height: 110px; }
-    .grid-2.exception-summary-grid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1.15fr); }
+    .grid-2.exception-summary-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #exceptionMonthPanel { grid-column: span 3; }
     .exception-summary-grid .panel { overflow: hidden; margin-bottom:0; }
     #exceptionReasonPanel:not(.is-expanded) { height:300px; display:flex; flex-direction:column; }
     #exceptionReasonPanel .panel-head { flex-shrink:0; }
-    .exception-reasons { flex:1; min-height:0; overflow:auto; }
-    .exception-reasons { padding:0 16px; }
+    .exception-reasons { flex:1; min-height:0; overflow:auto; padding:0 16px; }
     .exception-reasons .exception-bar-row {
       grid-template-columns:minmax(0,1fr) 30% 42px;
       gap:12px;
@@ -291,6 +291,8 @@
     .exception-month-label { align-self:center; color:#536075; }
     @media (max-width: 1120px) {
       #exceptionWeeklyKpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .grid-2.exception-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      #exceptionMonthPanel { grid-column: span 1; }
     }
     @media (max-width: 620px) {
       #exceptionWeeklyKpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -301,6 +303,15 @@
     .exception-bar-track { height:10px; background:#edf1f5; border-radius:6px; overflow:hidden; }
     .exception-bar-fill { height:100%; border-radius:6px; }
     .exception-bar-count { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+    .exception-bars, .exception-reasons { container-type:inline-size; }
+    @container (max-width: 240px) {
+      .exception-bars .exception-bar-row, .exception-reasons .exception-bar-row {
+        grid-template-columns:minmax(0, 1fr) auto;
+        gap:8px;
+      }
+      .exception-bar-track { display:none; }
+      .exception-bars .exception-bar-row { font-size:13px; }
+    }
     .person-detail-btn { padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 600; }
     .person-detail-btn:hover { text-decoration: underline; }
 
@@ -421,7 +432,7 @@
       border-bottom: 1px solid var(--line);
     }
     td { height: 44px; padding: 0 13px; border-bottom: 1px solid #edf0f3; }
-    .report-pivot .group-cell, #timeTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
+    .report-pivot .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
     #workloadTablePanel .panel-head { min-height: 54px; height: auto; gap: 8px; padding: 10px 15px; flex-wrap: wrap; }
     #workloadTablePanel .table-tools { flex-wrap: wrap; }
     .work-metric-options { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; padding:0; border:0; }
@@ -430,7 +441,7 @@
     #workSummaryLabel { height: 30px; font-size: 13px; }
     #workSummaryLabel input { width: 15px; flex: none; accent-color: #555; }
     #workSummaryLabel:has(:checked) { background: #fff3e3; color: #333; border-color: #e4c5a1; }
-    #employeeView { max-height: 62vh; }
+    .table-wrap:has(.report-pivot) { max-height: 62vh; }
     .report-pivot {
       --org-width: 128px;
       --owner-width: 102px;
@@ -448,7 +459,17 @@
     .report-pivot td { height: 40px; background-color: #fff; }
     .report-pivot .month-start { border-left: 1px solid #d9d9d9; }
     .report-pivot td.month-alt { background-color: #fafafa; }
-    .report-pivot .sticky-org, .report-pivot .sticky-owner { position: sticky; z-index: 2; }
+    .report-pivot .sticky-org, .report-pivot .sticky-owner, .report-pivot .sticky-task { position: sticky; z-index: 2; }
+    .report-pivot .sticky-task { left: calc(var(--org-width) + var(--owner-width)); border-right: 1px solid #dedede; }
+    .report-pivot thead .sticky-task { z-index: 5; }
+    .report-pivot .rate { color: var(--green); }
+    .report-pivot .rate.bad { color: var(--red); }
+    .report-pivot .count-detail {
+      width: 100%; height: 100%; padding: 0; text-align: right;
+      border: 0; background: transparent; color: inherit; font: inherit;
+      text-decoration: underline dotted; text-underline-offset: 3px;
+    }
+    .report-pivot .count-detail:hover, .report-pivot .count-detail:focus-visible { color: var(--blue); text-decoration-style: solid; }
     .report-pivot .sticky-org { left: 0; background: #f8f8f8; border-right: 1px solid #dedede; }
     .report-pivot .sticky-owner { left: var(--org-width); font-weight: 500; }
     .report-pivot .total-cell { background-color: #f7f7f7; font-weight: 600; }
@@ -536,10 +557,6 @@
     .person-rate-bars { min-height: 0; display: flex; align-items: end; justify-content: center; gap: 10px; }
     .person-rate-bar { position: relative; width: 28px; min-height: 2px; }
     .person-rate-empty { display:grid; place-items:end center; width:28px; color:#9ba8b9; font-size:12px; }
-    #timeTable .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
-    #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
-    #timeTable thead tr:first-child th { z-index:3; }
-    #timeTable thead tr:nth-child(2) th { top:42px; z-index:2; }
     .cargo-tag { color:var(--muted); font-size:12px; white-space:nowrap; }
     .task-trend-head { height:auto; min-height:48px; gap:8px; flex-wrap:wrap; padding:8px 15px; }
     .task-trend-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 15px 0; color:var(--muted); font-size:12px; }
@@ -791,10 +808,7 @@
         <section class="panel table-panel" id="personnelTaskPanel">
           <div class="panel-head"><span class="panel-title">人员任务统计</span><button class="expand-btn" id="expandPersonnelTask" type="button" title="放大人员任务统计" aria-label="放大人员任务统计">⛶</button></div>
           <div class="table-wrap">
-            <table id="timeTable">
-              <thead><tr><th>所属组织</th><th>责任人</th><th>任务类型</th><th>月份</th><th class="num">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th></tr></thead>
-              <tbody></tbody>
-            </table>
+            <table class="report-pivot" id="timeTable"><thead></thead><tbody></tbody></table>
           </div>
         </section>
         </div>
@@ -1150,37 +1164,51 @@
     }));
 
     function renderPersonnelTaskTable() {
-      const selectedOwner = document.getElementById('timelinessOwner').value;
       const selectedTask = document.getElementById('taskType').value;
-      const totalTask = document.getElementById('taskType').value === '总任务';
-      const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
+      const totalTask = selectedTask === '总任务';
       const source = filteredTimelinessDetails();
       const months = [...new Set(source.map(item => item.deadlineDate.slice(0, 7)))].sort();
+      const periods = [...months, ''];
       const table = document.getElementById('timeTable');
-      const columnCount = totalTask ? 2 : 3;
-      table.querySelector('thead').innerHTML = `<tr><th rowspan="2">所属组织</th><th rowspan="2">责任人</th><th rowspan="2">任务类型</th>${months.map(month => `<th class="time-month" colspan="${columnCount}">${month.slice(0,4)}年${Number(month.slice(5))}月</th>`).join('')}</tr><tr>${months.map(() => '<th class="num time-month-start">任务总数</th><th class="num">完成率</th>' + (totalTask ? '' : '<th class="num">及时完成率</th>')).join('')}</tr>`;
-      const rows = [];
-      ownerOrder.forEach(owner => {
-        if (selectedOwner !== '全部人员' && selectedOwner !== owner) return;
-        const taskGroups = totalTask && source.some(item => item.owner === owner) ? [{type:'总任务'}] :
-          timelinessTaskStats.filter(task => source.some(item => item.owner === owner && item.type === task.type));
-        if (selectedTask === '全部任务' && taskGroups.length) taskGroups.push({type:'总任务'});
-        taskGroups.forEach((item, index) => {
-          const organization = source.find(detail => detail.owner === owner)?.organization || '未分配组织';
-          const cells = months.map(month => {
-            const stats = summarizeTaskDetails(source.filter(detail => detail.owner === owner && (item.type === '总任务' || detail.type === item.type) && detail.deadlineDate.startsWith(month)));
-            if (!stats.total) return '<td class="num time-month-start">-</td><td class="num">-</td>' + (totalTask ? '' : '<td class="num">-</td>');
-            const completionRate = Number(taskRate(stats.completed, stats.total));
-            const completionCells = `<td class="num time-month-start">${stats.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td>`;
-            if (totalTask) return completionCells;
-            if (item.type === '总任务') return completionCells + '<td class="num">—</td>';
-            const timelyRate = Number(taskRate(stats.timely, stats.total));
-            return completionCells + `<td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td>`;
-          }).join('');
-          rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${organization}</td><td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td><button class="person-detail-btn" type="button" data-timeliness-owner="${owner}" data-timeliness-type="${item.type}">${item.type}</button></td>${cells}</tr>`);
+      const metrics = totalTask ? ['任务总数', '完成率'] : ['任务总数', '完成率', '及时完成率'];
+      const columnCount = periods.length * metrics.length;
+      table.style.minWidth = `calc(var(--org-width) + var(--owner-width) + 112px + ${columnCount * 96}px)`;
+      table.querySelector('colgroup')?.remove();
+      table.insertAdjacentHTML('afterbegin', '<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)"><col style="width:112px"></colgroup>');
+      const headers = periods.map(month =>
+        `<th class="month-start" colspan="${metrics.length}">${month ? reportMonthLabel(month) : '期间合计'}</th>`).join('');
+      const subheaders = periods.map(() => metrics.map((label, index) =>
+        `<th class="num${index === 0 ? ' month-start' : ''}">${label}</th>`).join('')).join('');
+      table.tHead.innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th><th class="sticky-task" rowspan="2">任务类型</th>${headers}</tr><tr>${subheaders}</tr>`;
+
+      function cells(records, isTotalTask) {
+        return periods.map((month, index) => {
+          const stats = summarizeTaskDetails(month ? records.filter(item => item.deadlineDate.startsWith(month)) : records);
+          const style = month ? (index % 2 ? ' month-alt' : '') : ' total-cell';
+          const rateCell = (count, threshold) => {
+            if (!stats.total) return `<td class="num missing${style}">—</td>`;
+            const rate = taskRate(count, stats.total);
+            return `<td class="num rate${rate < threshold ? ' bad' : ''}${style}">${rate}%</td>`;
+          };
+          const count = `<button type="button" class="count-detail" data-month="${month}" title="查看任务明细">${stats.total}</button>`;
+          const timely = isTotalTask ? `<td class="num missing${style}">—</td>` : rateCell(stats.timely, 80);
+          return `<td class="num month-start${style}">${count}</td>` + rateCell(stats.completed, 90) + (totalTask ? '' : timely);
+        }).join('');
+      }
+
+      const rows = [`<tr class="grand-total" data-timeliness-type="${totalTask ? '总任务' : ''}"><td class="sticky-org" colspan="3">明细合计</td>${cells(source, totalTask)}</tr>`];
+      timelinessRoleConfigs[currentTimelinessRole].owners.forEach(owner => {
+        const records = source.filter(item => item.owner === owner);
+        if (!records.length) return;
+        const types = totalTask ? [] : timelinessTaskStats.map(task => task.type).filter(type => records.some(item => item.type === type));
+        if (totalTask || selectedTask === '全部任务') types.push('总任务');
+        types.forEach((type, index) => {
+          const group = index ? '' : `<td class="sticky-org" rowspan="${types.length}">${records[0].organization || '未分配组织'}</td><td class="sticky-owner" rowspan="${types.length}">${owner}</td>`;
+          const taskRecords = type === '总任务' ? records : records.filter(item => item.type === type);
+          rows.push(`<tr data-timeliness-owner="${owner}" data-timeliness-type="${type}">${group}<td class="sticky-task"><button class="person-detail-btn" type="button">${type}</button></td>${cells(taskRecords, type === '总任务')}</tr>`);
         });
       });
-      table.querySelector('tbody').innerHTML = rows.join('') || `<tr><td colspan="${3 + months.length * columnCount}">暂无数据</td></tr>`;
+      table.tBodies[0].innerHTML = source.length ? rows.join('') : `<tr><td class="empty-cell" colspan="${3 + columnCount}">暂无数据</td></tr>`;
     }
 
     function buildTaskDetails(role = currentTimelinessRole) {
@@ -1266,7 +1294,7 @@
       document.body.classList.remove('has-dialog');
     }
 
-    function openTaskDialog({statusKey = '', type = '', owner = '', rateView = '', ownerTasks = false}) {
+    function openTaskDialog({statusKey = '', type = '', owner = '', month = '', rateView = '', ownerTasks = false}) {
       const totalTask = document.getElementById('taskType').value === '总任务' || (ownerTasks && type === '总任务');
       const scopedStats = type ? timelinessTaskStats.filter(item => item.type === type) : timelinessTaskStats;
       const dialogHead = document.getElementById('taskDialogHeadRow');
@@ -1275,15 +1303,19 @@
       dialogSummary.hidden = true;
       dialogSummary.innerHTML = '';
       if (ownerTasks) {
-        const rows = filteredTimelinessDetails().filter(item => item.owner === owner && (totalTask || !type || item.type === type)).sort((left, right) => {
+        const rows = filteredTimelinessDetails().filter(item =>
+          (!owner || item.owner === owner) && (totalTask || !type || item.type === type) &&
+          (!month || item.deadlineDate.startsWith(month))
+        ).sort((left, right) => {
           const leftIncomplete = left.statusKey === 'overdueOpen' || left.statusKey === 'pending';
           const rightIncomplete = right.statusKey === 'overdueOpen' || right.statusKey === 'pending';
           if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
           return right.createdAt.localeCompare(left.createdAt);
         });
-        document.getElementById('taskDialogTitle').textContent = totalTask ? `${owner} · 总任务详情` : `${owner}${type ? ' · ' + type : ''}任务详情`;
+        const label = [owner || '明细合计', type, month && reportMonthLabel(month)].filter(Boolean).join(' · ');
+        document.getElementById('taskDialogTitle').textContent = `${label} · 任务详情`;
         dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th>' + (totalTask ? '' : '<th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
-        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td>${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}<td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('');
+        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td>${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}<td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('') || `<tr><td class="empty-cell" colspan="${totalTask ? 11 : 12}">暂无任务</td></tr>`;
         taskDialogBackdrop.hidden = false;
         document.body.classList.add('has-dialog');
         return;
@@ -1350,9 +1382,10 @@
       openTaskDialog({statusKey:button.dataset.taskStatus, type:task === '全部任务' || task === '总任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
     }));
     document.querySelector('#timeTable tbody').addEventListener('click', event => {
-      const button = event.target.closest('[data-timeliness-owner]');
+      const button = event.target.closest('button');
       if (!button) return;
-      openTaskDialog({ownerTasks:true, owner:button.dataset.timelinessOwner, type:button.dataset.timelinessType});
+      const row = button.closest('tr').dataset;
+      openTaskDialog({ownerTasks:true, owner:row.timelinessOwner, type:row.timelinessType, month:button.dataset.month});
     });
     document.getElementById('closeTaskDialog').addEventListener('click', closeTaskDialog);
     taskDialogBackdrop.addEventListener('click', event => { if (event.target === taskDialogBackdrop) closeTaskDialog(); });
@@ -1517,7 +1550,7 @@
         </div>`).join('');
     }
 
-    function exceptionMonthLabel(month) {
+    function reportMonthLabel(month) {
       return `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
     }
     function renderExceptionMonths(rows, months) {
@@ -1536,7 +1569,7 @@
         ticks.push(`<span style="bottom:${value / max * 100}%">${value}</span>`);
       }
       const groups = months.map((month, index) => {
-        const label = exceptionMonthLabel(month);
+        const label = reportMonthLabel(month);
         const bars = types.map((item, column) => {
           const count = counts[index][column];
           const title = `${label} · ${item.type} ${count}项`;
@@ -1555,7 +1588,7 @@
       const table = document.getElementById('exceptionStatisticsTable');
       const metrics = ['异常总数', ...exceptionStatuses];
       const periods = [...months, '期间合计'];
-      const monthHeaders = [...months.map(exceptionMonthLabel), '期间合计'].map(label =>
+      const monthHeaders = [...months.map(reportMonthLabel), '期间合计'].map(label =>
         `<th class="month-start" colspan="${metrics.length}">${label}</th>`).join('');
       const metricClass = index => index === 0 ? 'num month-start exception-total' : 'num';
       const metricHeaders = periods.map(() => metrics.map((label, index) =>
@@ -1570,13 +1603,13 @@
         const scope = isTotal ? records : records.filter(item => item.month === period);
         const values = [scope.length, ...exceptionStatuses.map(status => scope.filter(item => item.progress === status).length)];
         return values.map((value, column) =>
-          `<td class="${metricClass(column)}${isTotal ? ' total-cell' : index % 2 ? ' month-alt' : ''}">${value}</td>`).join('');
+          `<td class="${metricClass(column)}${isTotal ? ' total-cell' : index % 2 ? ' month-alt' : ''}"><button type="button" class="count-detail" data-month="${isTotal ? '' : period}" data-status="${exceptionStatuses[column - 1] || ''}" title="查看异常明细">${value}</button></td>`).join('');
       }).join('');
       const selected = document.getElementById('exceptionTypeFilter').value;
       const names = selected ? [selected] : exceptionTypes;
       const details = names.map(name => {
         const records = rows.filter(item => item.exceptionName === name);
-        return `<tr><td class="sticky-org"><button class="person-detail-btn" type="button" data-exception-name="${name}">${name}</button></td>${cells(records)}</tr>`;
+        return `<tr data-exception-name="${name}"><td class="sticky-org"><button class="person-detail-btn" type="button">${name}</button></td>${cells(records)}</tr>`;
       });
       table.tBodies[0].innerHTML = `<tr class="grand-total"><td class="sticky-org">明细合计</td>${cells(rows)}</tr>` + details.join('');
     }
@@ -1597,18 +1630,21 @@
     }
     function renderExceptionDetailRows() {
       const status = document.getElementById('exceptionDialogStatusFilter').value;
-      const rows = exceptionRowsForView(currentExceptionDialog.view, currentExceptionDialog.name)
-        .filter(item => !status || item.progress === status)
+      const {view, name, month} = currentExceptionDialog;
+      const dateKey = exceptionDateKey();
+      const rows = exceptionRowsForView(view, name)
+        .filter(item => (!status || item.progress === status) && (!month || item[dateKey].startsWith(month)))
         .sort((left, right) => right.createdTime.localeCompare(left.createdTime));
       document.querySelector('#exceptionDetailTable tbody').innerHTML = rows.length ? rows.map(item => `<tr>
         <td>${item.documentNo}</td><td>${item.exceptionName}</td><td>${item.type}</td><td>${item.orderNo}</td><td><span class="${item.progressClass}">${item.progress}</span></td><td>${item.reason}</td><td>${item.documentType}</td><td>${item.node}</td><td>${item.registrar}</td><td>${item.latestHandler}</td><td>${item.latestSolution}</td><td>${item.handler}</td><td>${item.endSubmitter}</td><td>${item.endTime}</td><td>${item.createdTime}</td><td>${item.linkedTask}</td><td>${item.etd}</td><td>${item.eta}</td>
       </tr>`).join('') : '<tr><td class="empty-cell" colspan="18">当前异常状态下暂无数据</td></tr>';
     }
-    function openExceptionDetail(view = '', name = '') {
+    function openExceptionDetail(view = '', name = '', month = '', status = '') {
       const titles = {overdue:'已超时异常详情',pending:'待处理异常详情',processing:'处理中异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
-      currentExceptionDialog = {view,name};
-      document.getElementById('exceptionDetailTitle').textContent = name ? `${name}详情` : titles[view] || '异常详情';
-      document.getElementById('exceptionDialogStatusFilter').value = '';
+      currentExceptionDialog = {view,name,month};
+      const label = [name, month && reportMonthLabel(month), '异常详情'].filter(Boolean).join(' · ');
+      document.getElementById('exceptionDetailTitle').textContent = titles[view] || label;
+      document.getElementById('exceptionDialogStatusFilter').value = status;
       renderExceptionDetailRows();
       exceptionDetailBackdrop.hidden = false;
       document.body.classList.add('has-dialog');
@@ -1616,8 +1652,8 @@
 
     document.querySelectorAll('[data-exception-view]').forEach(button => button.addEventListener('click', () => openExceptionDetail(button.dataset.exceptionView)));
     document.querySelector('#exceptionStatisticsTable tbody').addEventListener('click', event => {
-      const button = event.target.closest('[data-exception-name]');
-      if (button) openExceptionDetail('', button.dataset.exceptionName);
+      const button = event.target.closest('button');
+      if (button) openExceptionDetail('', button.closest('tr').dataset.exceptionName, button.dataset.month, button.dataset.status);
     });
     document.getElementById('exceptionDialogStatusFilter').addEventListener('change', renderExceptionDetailRows);
     document.getElementById('closeExceptionDetail').addEventListener('click', closeExceptionDetail);
