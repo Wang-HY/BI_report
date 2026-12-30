@@ -131,6 +131,7 @@
     .work-filter .filter-spacer { flex: 1 1 auto; min-width: 0; }
     .work-filter .field { width: 108px; min-width: 108px; }
     .work-filter .field select { width: 100%; }
+    .work-filter .field input[type="search"] { width: 100%; }
     .processing-only { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid #c6d2e1; border-radius: 4px; background: #fff; color: #536075; white-space: nowrap; cursor: pointer; }
     .processing-only input { width: 15px; height: 15px; margin: 0; accent-color: var(--navy); }
     .work-filter .field label { display: none; }
@@ -312,6 +313,7 @@
     .vbar-segment.lcl { background: var(--chart-2); }
     .vbar-segment.consol { background: var(--chart-3); color: #584b16; }
     .vbar-segment.fcl { background: var(--chart-1); }
+    .vbar-stack.feu-stack .vbar-segment { min-height: 0; }
     .vbar-total { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); color: var(--ink); font-size: 11px; font-weight: 700; white-space: nowrap; }
     .ticket-legend { display: none; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
     .ticket-legend.show { display: flex; }
@@ -645,6 +647,7 @@
           <div class="quick-period" id="workMode"><button class="active" data-mode="year">本年</button><button data-mode="today">今天</button><button data-mode="7">未来7天</button><button data-mode="15">未来15天</button><button type="button" id="customTimeButton">自定义时间</button></div>
           <div class="field"><label>整拼类型</label><select class="filter-select" id="cargoTypeSelect"><option>整拼类型：全部</option><option>FCL</option><option>CONSOL</option><option>LCL</option></select></div>
           <div class="field"><label>所属组织</label><select class="filter-select" id="organizationSelect"><option>所属组织：全部</option></select></div>
+          <div class="field"><label for="workOwner">责任人</label><input type="search" id="workOwner" list="workOwnerOptions" placeholder="责任人" aria-label="责任人"><datalist id="workOwnerOptions"></datalist></div>
           <div class="field"><label>服务类型</label><select class="filter-select" id="serviceTypeSelect"><option>服务类型：全部</option><option>全程服务</option><option>前端服务</option><option>后端服务</option><option>其他服务</option></select></div>
           <label class="processing-only"><input type="checkbox" id="workProcessingOnly">仅看处理中</label>
           <button class="secondary-btn reset-btn">重置</button>
@@ -1595,6 +1598,7 @@
       if (box.closest('#workload')) {
         document.getElementById('workProcessingOnly').checked = false;
         workProcessingOnly = false;
+        workOwnerQuery = '';
         document.getElementById('customStart').value = '';
         document.getElementById('customEnd').value = '';
         document.getElementById('rangeTrigger').textContent = '时间起止';
@@ -1691,6 +1695,7 @@
     let currentMetric = 'tickets';
     let currentTimeFactor = 1;
     let workProcessingOnly = false;
+    let workOwnerQuery = '';
     const workToday = new Date();
     const workNaturalYear = workToday.getFullYear();
     let workRangeStart = `${workNaturalYear}-01-01`;
@@ -1711,27 +1716,41 @@
         return value;
       });
     }
+    function workOwnerMatches(name) {
+      return !workOwnerQuery || name.toLowerCase().includes(workOwnerQuery.toLowerCase());
+    }
+    function scopedWorkValue(value, key, precision = 0) {
+      if (!workOwnerQuery) return value;
+      const multiplier = 10 ** precision;
+      const allocation = allocateEmployeeTotal(key, Math.round(value * multiplier));
+      return allocation.reduce((sum, amount, index) =>
+        sum + (workOwnerMatches(baseEmployeeData[index].name) ? amount : 0), 0) / multiplier;
+    }
     function roleEmployeeData() {
       const config = roleConfigs[currentRole];
       const viewFactor = currentTimeFactor * (workProcessingOnly ? .62 : 1);
       const factor = config.scale * viewFactor;
       let importLcl;
-      let importFeu;
+      let importFclFeu;
+      let importConsolFeu;
       if (currentRole === '进口单证') {
         const lcl = importDocumentOrders.find(order => order.label === 'LCL');
         importLcl = allocateEmployeeTotal('lclTickets', Math.round(lcl.value * viewFactor));
-        importFeu = allocateEmployeeTotal('feu', scaledBreakdownTotal(importDocumentFeu, viewFactor));
+        importFclFeu = allocateEmployeeTotal('feu', Math.round(importDocumentFeu[0].value * viewFactor));
+        importConsolFeu = allocateEmployeeTotal('feu', Math.round(importDocumentFeu[1].value * viewFactor));
       }
       return baseEmployeeData.map((item, index) => {
         return {
           name:item.name,
-          feu:importFeu?.[index] ?? Math.max(0, Math.round(item.feu * factor)),
+          feu:importFclFeu ? importFclFeu[index] + importConsolFeu[index] : Math.max(0, Math.round(item.feu * factor)),
+          fclFeu:importFclFeu?.[index],
+          consolFeu:importConsolFeu?.[index],
           cbm:Math.max(0, Math.round(item.cbm * factor)),
           fclTickets:config.ticketTypes.includes('fcl') ? Math.max(0, Math.round(item.fclTickets * factor)) : 0,
           consolTickets:config.ticketTypes.includes('consol') ? Math.max(0, Math.round(item.consolTickets * factor)) : 0,
           lclTickets:importLcl?.[index] ?? (config.ticketTypes.includes('lcl') ? Math.max(0, Math.round(item.lclTickets * factor)) : 0)
         };
-      }).sort((a, b) => {
+      }).filter(item => workOwnerMatches(item.name)).sort((a, b) => {
         const left = currentMetric === 'tickets' ? a.fclTickets + a.consolTickets + a.lclTickets : a[currentMetric];
         const right = currentMetric === 'tickets' ? b.fclTickets + b.consolTickets + b.lclTickets : b[currentMetric];
         return right - left;
@@ -1744,6 +1763,7 @@
       const config = roleConfigs[currentRole];
       const organizationSelect = document.getElementById('organizationSelect');
       organizationSelect.innerHTML = `<option value="">所属组织：全部</option>${[...config.organizations, '未分配组织'].map(name => `<option>${name}</option>`).join('')}`;
+      document.getElementById('workOwnerOptions').innerHTML = baseEmployeeData.map(item => `<option value="${item.name}"></option>`).join('');
       document.getElementById('cargoTypeSelect').selectedIndex = config.typeIndex;
     }
     function scaledBreakdownTotal(items, factor) {
@@ -1755,22 +1775,30 @@
       const kpiWrap = document.getElementById('roleKpis');
       kpiWrap.classList.remove('count-1', 'count-2', 'count-3');
       kpiWrap.classList.add(`count-${config.kpis.length}`);
-      let serviceTotal = Math.round(config.serviceTickets * viewFactor);
+      let serviceTotal = scopedWorkValue(Math.round((config.serviceTickets || 0) * viewFactor), 'lclTickets');
       [0,1,2].forEach(index => {
         const card = document.getElementById(`roleKpi${index+1}`);
         const kpi = config.kpis[index];
         card.hidden = !kpi;
         if (!kpi) return;
         document.getElementById(`roleKpiLabel${index+1}`).textContent = kpi[0];
-        const kpiValue = Array.isArray(kpi[3]) ? scaledBreakdownTotal(kpi[3], viewFactor) : kpi[1] * viewFactor;
-        if (currentRole === '进口单证' && index === 0) serviceTotal = kpiValue;
-        document.getElementById(`roleKpiValue${index+1}`).innerHTML = `${formatMetric(kpiValue, kpi[4] || 0)}<span class="kpi-unit">${kpi[2]}</span>`;
+        const weightKey = kpi[2] === 'FEU' ? 'feu' : kpi[2] === 'CBM' ? 'cbm' : 'lclTickets';
         const breakdown = document.getElementById(`roleKpiBreakdown${index+1}`);
-        const breakdownItems = Array.isArray(kpi[3]) ? kpi[3].map(item => `${item.label} ${formatMetric(item.value * viewFactor, 0)}${item.unit}`) : kpi[3] ? [
-          kpi[3].fcl == null ? '' : `FCL ${Math.round(kpi[3].fcl * viewFactor)}单`,
-          kpi[3].consol == null ? '' : `CONSOL ${Math.round(kpi[3].consol * viewFactor)}单`,
-          kpi[3].lcl == null ? '' : `LCL ${Math.round(kpi[3].lcl * viewFactor)}单`
+        const scopedItem = item => scopedWorkValue(Math.round(item.value * viewFactor),
+          item.unit === 'FEU' ? 'feu' : item.label === 'FCL' ? 'fclTickets' : item.label === 'CONSOL' ? 'consolTickets' : 'lclTickets');
+        let kpiValue = Array.isArray(kpi[3]) ? kpi[3].reduce((sum, item) => sum + scopedItem(item), 0) :
+          scopedWorkValue(kpi[1] * viewFactor, weightKey, kpi[4] || 0);
+        const breakdownItems = Array.isArray(kpi[3]) ? kpi[3].map(item => `${item.label} ${formatMetric(scopedItem(item), 0)}${item.unit}`) : kpi[3] ? [
+          kpi[3].fcl == null ? '' : `FCL ${scopedWorkValue(Math.round(kpi[3].fcl * viewFactor), 'fclTickets')}单`,
+          kpi[3].consol == null ? '' : `CONSOL ${scopedWorkValue(Math.round(kpi[3].consol * viewFactor), 'consolTickets')}单`,
+          kpi[3].lcl == null ? '' : `LCL ${scopedWorkValue(Math.round(kpi[3].lcl * viewFactor), 'lclTickets')}单`
         ].filter(Boolean) : [];
+        if (workOwnerQuery && kpi[2] === '单' && kpi[3] && !Array.isArray(kpi[3])) {
+          kpiValue = ['fcl', 'consol', 'lcl'].reduce((sum, key) =>
+            sum + (kpi[3][key] == null ? 0 : scopedWorkValue(Math.round(kpi[3][key] * viewFactor), key + 'Tickets')), 0);
+        }
+        if (index === 0 && (currentRole === '进口单证' || workOwnerQuery)) serviceTotal = kpiValue;
+        document.getElementById(`roleKpiValue${index+1}`).innerHTML = `${formatMetric(kpiValue, kpi[4] || 0)}<span class="kpi-unit">${kpi[2]}</span>`;
         breakdown.textContent = breakdownItems.join('  /  ');
         breakdown.hidden = !kpi[3];
       });
@@ -1849,7 +1877,7 @@
         const value = workDateValue(item);
         const processingMatch = !workProcessingOnly || (item.month + item.day) % 3 !== 0;
         return value >= workRangeStart && value <= workRangeEnd && processingMatch &&
-          (!selectedOrg || workOrganization(item.employee) === selectedOrg);
+          (!selectedOrg || workOrganization(item.employee) === selectedOrg) && workOwnerMatches(item.employee);
       }).map(item => {
         const values = metrics.map(metric => {
           const scaled = metric.value(item) * config.scale;
@@ -1975,11 +2003,15 @@
       showToast('自定义时间已应用');
     });
     document.getElementById('workQuery').addEventListener('click', () => {
+      workOwnerQuery = document.getElementById('workOwner').value.trim();
       workProcessingOnly = document.getElementById('workProcessingOnly').checked;
       const mode = document.querySelector('#workMode button.active')?.dataset.mode;
       if (mode) applyWorkMode(mode, false);
       else renderRoleView();
       showToast('查询条件已应用');
+    });
+    document.getElementById('workOwner').addEventListener('keydown', event => {
+      if (event.key === 'Enter') document.getElementById('workQuery').click();
     });
     document.getElementById('workProcessingOnly').addEventListener('change', event => {
       workProcessingOnly = event.target.checked;
@@ -1993,8 +2025,9 @@
       const maxBarHeight = expanded ? Math.max(320, window.innerHeight - 165) : 176;
       const ticketMode = metric === 'tickets';
       const ticketLegend = document.getElementById('ticketLegend');
-      ticketLegend.classList.toggle('show', ticketMode);
-      const ticketTypes = roleConfigs[currentRole].ticketTypes;
+      const feuStack = currentRole === '进口单证' && metric === 'feu';
+      ticketLegend.classList.toggle('show', ticketMode || feuStack);
+      const ticketTypes = feuStack ? ['fcl','consol'] : roleConfigs[currentRole].ticketTypes;
       ticketLegend.querySelectorAll('[data-ticket-type]').forEach(item => {
         item.hidden = !ticketTypes.includes(item.dataset.ticketType);
         if (item.dataset.ticketType === 'lcl') item.lastChild.textContent = currentRole === '进口操作' ? '端到端' : currentRole === '进口单证' ? 'LCL票数' : 'LCL';
@@ -2003,6 +2036,11 @@
       const max = Math.max(1, ...values);
       const unit = { feu:'FEU', cbm:'CBM' }[metric];
       document.getElementById('employeeChart').innerHTML = employeeData.map(item => {
+        if (feuStack) {
+          const height = item.feu ? Math.max(8, Math.round(item.feu / max * maxBarHeight)) : 0;
+          const segment = (type, value) => value ? `<div class="vbar-segment ${type}" style="height:${value / item.feu * 100}%" title="${type === 'fcl' ? 'FCL' : 'CONSOL'} ${value} FEU">${value}</div>` : '';
+          return `<div class="vbar-item"><div class="vbar-area"><div class="vbar-stack feu-stack" style="height:${height}px"><span class="vbar-total">${item.feu}FEU</span>${segment('consol', item.consolFeu)}${segment('fcl', item.fclFeu)}</div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
+        }
         if (ticketMode) {
           const total = item.fclTickets + item.consolTickets + item.lclTickets;
           const height = Math.max(40, Math.round(total / max * maxBarHeight));
@@ -2012,7 +2050,7 @@
         }
         const height = Math.max(8, Math.round(item[metric] / max * maxBarHeight));
         return `<div class="vbar-item"><div class="vbar-area"><div class="vbar" style="height:${height}px;background:var(--chart-1)"><span class="vbar-value">${item[metric]}${unit}</span></div></div><span class="vbar-name" title="${item.name}">${item.name}</span></div>`;
-      }).join('');
+      }).join('') || '<div class="panel-body">暂无匹配的责任人</div>';
     }
     document.querySelectorAll('#chartMetric button').forEach(button => button.addEventListener('click', () => {
       currentMetric = button.dataset.metric;
