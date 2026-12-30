@@ -246,18 +246,56 @@
     .weekly-summary-head { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; padding: 0 2px; }
     .weekly-summary-head strong { font-size: 14px; }
     .weekly-summary-head span { color: var(--muted); font-size: 12px; }
-    .exception-person-panel { margin-bottom: 0; }
-    .grid-2.exception-summary-grid { grid-template-columns: .6fr 1.4fr; }
+    #exceptionWeeklyKpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #exceptionWeeklyKpis .kpi { min-height: 110px; }
+    .grid-2.exception-summary-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+    .exception-summary-grid .panel { overflow: hidden; margin-bottom:0; }
+    .exception-detail-grid .panel:not(.is-expanded) { height:460px; display:flex; flex-direction:column; }
+    .exception-detail-grid .panel-head { flex-shrink:0; }
+    .exception-detail-grid .table-wrap, .exception-reasons { flex:1; min-height:0; overflow:auto; }
+    .exception-reasons { padding:0 16px; }
+    .exception-reasons .exception-bar-row {
+      grid-template-columns:minmax(0,1fr) 30% 42px;
+      gap:12px;
+      min-height:40px;
+      padding:8px 4px;
+      border-bottom:1px solid #e8edf3;
+      font-size:13px;
+    }
+    .exception-reasons .exception-bar-row:last-child { border-bottom:0; }
+    .exception-reasons .exception-bar-row:hover { background:#f6f9fc; }
+    .exception-reasons .exception-bar-label { white-space:normal; line-height:1.5; }
+    .exception-reasons .exception-bar-track { height:8px; }
+    .exception-reasons .exception-bar-fill { background:var(--chart-1); }
+    .exception-reasons .exception-bar-count { color:#344054; }
+    .is-expanded .exception-reasons { padding:0 5%; }
+    .is-expanded .exception-reasons .exception-bar-row { grid-template-columns:minmax(0,1fr) 55% 60px; gap:24px; min-height:44px; font-size:14px; }
+    .exception-month-head { height:auto; min-height:48px; flex-wrap:wrap; gap:8px; padding:10px 15px; }
+    .exception-month-legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:12px; color:var(--muted); }
+    .exception-month-legend span { display:inline-flex; align-items:center; gap:5px; }
+    .exception-month-legend i { width:9px; height:9px; }
+    .exception-month-wrap { overflow-x:auto; padding:20px 16px 8px; }
+    .exception-month-chart { display:flex; height:222px; font-size:12px; }
+    .exception-month-axis { position:sticky; left:0; z-index:1; flex:0 0 30px; height:calc(100% - 30px); background:#fff; color:var(--muted); }
+    .exception-month-axis span { position:absolute; right:8px; transform:translateY(50%); }
+    .exception-month-groups { flex:1; display:flex; }
+    .exception-month-group { display:grid; grid-template-rows:1fr 30px; flex:1 0 168px; text-align:center; }
+    .exception-month-bars { display:flex; align-items:end; justify-content:center; gap:8px; border-bottom:1px solid #cfd6df; background:repeating-linear-gradient(to bottom,#e7ebf0 0 1px,transparent 1px var(--grid-step)); }
+    .exception-month-bar { position:relative; width:28px; }
+    .exception-month-bar .vbar-value { top:-17px; font-size:12px; }
+    .exception-month-label { align-self:center; color:#536075; }
+    @media (max-width: 1120px) {
+      #exceptionWeeklyKpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      #exceptionWeeklyKpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
     .exception-bars { display:grid; gap:22px; padding:24px 20px; }
     .exception-bar-row { display:grid; grid-template-columns:72px minmax(40px,1fr) 36px; align-items:center; gap:10px; font-size:12px; }
     .exception-bar-label { white-space:nowrap; }
     .exception-bar-track { height:10px; background:#edf1f5; border-radius:6px; overflow:hidden; }
     .exception-bar-fill { height:100%; border-radius:6px; }
     .exception-bar-count { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
-    #exceptionPersonTable { min-width:max-content; }
-    #exceptionPersonTable th, #exceptionPersonTable td { min-width:88px; }
-    #exceptionPersonTable .exception-month { text-align:center; background:#f4f7fa; border-left:2px solid #cbd5e1; }
-    #exceptionPersonTable .exception-month-start { border-left:2px solid #cbd5e1; }
     .person-detail-btn { padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 600; }
     .person-detail-btn:hover { text-decoration: underline; }
 
@@ -378,7 +416,7 @@
       border-bottom: 1px solid var(--line);
     }
     td { height: 44px; padding: 0 13px; border-bottom: 1px solid #edf0f3; }
-    #workTable .group-cell, #timeTable .group-cell, #exceptionPersonTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
+    .report-pivot .group-cell, #timeTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
     #workloadTablePanel .panel-head { min-height: 54px; height: auto; gap: 8px; padding: 10px 15px; flex-wrap: wrap; }
     #workloadTablePanel .table-tools { flex-wrap: wrap; }
     .work-metric-options { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; padding:0; border:0; }
@@ -388,7 +426,7 @@
     #workSummaryLabel input { width: 15px; flex: none; accent-color: #555; }
     #workSummaryLabel:has(:checked) { background: #fff3e3; color: #333; border-color: #e4c5a1; }
     #employeeView { max-height: 62vh; }
-    #workTable {
+    .report-pivot {
       --org-width: 128px;
       --owner-width: 102px;
       --total-width: 110px;
@@ -398,28 +436,28 @@
       border-spacing: 0;
       font-size: 13px;
     }
-    #workTable th, #workTable td { padding: 0 10px; border-bottom: 1px solid #e6e6e6; color: #292929; }
-    #workTable th { height: 36px; background: #f0f0f0; text-align: center; z-index: 3; }
-    #workTable thead tr:nth-child(2) th { top: 36px; height: 32px; font-weight: 500; }
-    #workTable th.num { text-align: right; }
-    #workTable td { height: 40px; background-color: #fff; }
-    #workTable .month-start { border-left: 1px solid #d9d9d9; }
-    #workTable td.month-alt { background-color: #fafafa; }
-    #workTable .sticky-org, #workTable .sticky-owner { position: sticky; z-index: 2; }
-    #workTable .sticky-org { left: 0; background: #f8f8f8; border-right: 1px solid #dedede; }
-    #workTable .sticky-owner { left: var(--org-width); font-weight: 500; }
-    #workTable .total-cell { background-color: #f7f7f7; font-weight: 600; }
-    #workTable thead .sticky-org, #workTable thead .sticky-owner { z-index: 5; background: #f0f0f0; font-weight: 600; }
-    #workTable .group-start td { border-top: 1px solid #d7d7d7; }
-    #workTable .missing { color: #a5a5a5; }
-    #workTable .org-total td, #workTable .grand-total td { background-color: #fff3e3; font-weight: 600; }
-    #workTable .org-total .num:not(.missing), #workTable .grand-total .num:not(.missing) { color: #c45b00; }
-    #workTable .grand-total td { position: sticky; top: 68px; z-index: 4; }
-    #workTable .grand-total .sticky-org { z-index: 5; text-align: center; }
-    #workTable tbody tr:not(.org-total, .grand-total):hover td:not(.sticky-org) { background-color: #f1f1f1; }
+    .report-pivot th, .report-pivot td { padding: 0 10px; border-bottom: 1px solid #e6e6e6; color: #292929; }
+    .report-pivot th { height: 36px; background: #f0f0f0; text-align: center; z-index: 3; }
+    .report-pivot thead tr:nth-child(2) th { top: 36px; height: 32px; font-weight: 500; }
+    .report-pivot th.num { text-align: right; }
+    .report-pivot td { height: 40px; background-color: #fff; }
+    .report-pivot .month-start { border-left: 1px solid #d9d9d9; }
+    .report-pivot td.month-alt { background-color: #fafafa; }
+    .report-pivot .sticky-org, .report-pivot .sticky-owner { position: sticky; z-index: 2; }
+    .report-pivot .sticky-org { left: 0; background: #f8f8f8; border-right: 1px solid #dedede; }
+    .report-pivot .sticky-owner { left: var(--org-width); font-weight: 500; }
+    .report-pivot .total-cell { background-color: #f7f7f7; font-weight: 600; }
+    .report-pivot thead .sticky-org, .report-pivot thead .sticky-owner { z-index: 5; background: #f0f0f0; font-weight: 600; }
+    .report-pivot .group-start td { border-top: 1px solid #d7d7d7; }
+    .report-pivot .missing { color: #a5a5a5; }
+    .report-pivot .org-total td, .report-pivot .grand-total td { background-color: #fff3e3; font-weight: 600; }
+    .report-pivot .org-total .num:not(.missing), .report-pivot .grand-total .num:not(.missing) { color: #c45b00; }
+    .report-pivot .grand-total td { position: sticky; top: 68px; z-index: 4; }
+    .report-pivot .grand-total .sticky-org { z-index: 5; text-align: center; }
+    .report-pivot tbody tr:not(.org-total, .grand-total):hover td:not(.sticky-org) { background-color: #f1f1f1; }
     @media (max-width: 760px) {
-      #workTable { --org-width: 108px; --owner-width: 88px; }
-      #workTable th, #workTable td { padding: 0 6px; }
+      .report-pivot { --org-width: 108px; --owner-width: 88px; }
+      .report-pivot th, .report-pivot td { padding: 0 6px; }
     }
     tbody tr:hover { background: #f7fbfd; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -692,7 +730,7 @@
             </div>
           </div>
           <div class="table-wrap" id="employeeView">
-            <table id="workTable">
+            <table class="report-pivot" id="workTable">
               <thead></thead>
               <tbody></tbody>
             </table>
@@ -774,25 +812,39 @@
 
         <div class="weekly-summary-head"><strong>异常概览</strong></div>
         <div class="kpis" id="exceptionWeeklyKpis">
-          <div class="kpi red"><div class="kpi-label">已超时</div><div class="kpi-note">创建14天后仍未处理</div><div class="kpi-value"><span id="exceptionOverdueValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="overdue">查看</button></div>
-          <div class="kpi"><div class="kpi-label">未处理</div><div class="kpi-value"><span id="exceptionUnprocessedValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="unprocessed">查看</button></div>
+          <div class="kpi red"><div class="kpi-label">已超时</div><div class="kpi-note">创建超过14天仍未结束</div><div class="kpi-value"><span id="exceptionOverdueValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="overdue">查看</button></div>
+          <div class="kpi orange"><div class="kpi-label">待处理</div><div class="kpi-value"><span id="exceptionPendingValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="pending">查看</button></div>
+          <div class="kpi"><div class="kpi-label">处理中</div><div class="kpi-value"><span id="exceptionProcessingValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="processing">查看</button></div>
           <div class="kpi orange"><div class="kpi-label">本周新增</div><div class="kpi-note" id="exceptionNewPeriod"></div><div class="kpi-value"><span id="exceptionNewValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="newThisWeek">查看</button></div>
           <div class="kpi green"><div class="kpi-label">本周关闭</div><div class="kpi-note" id="exceptionClosedPeriod"></div><div class="kpi-value"><span id="exceptionClosedValue">0</span><span class="kpi-unit">项</span></div><button class="kpi-view" type="button" data-exception-view="closedThisWeek">查看</button></div>
         </div>
 
         <div class="grid-2 exception-summary-grid">
           <section class="panel">
+            <div class="panel-head exception-month-head">
+              <span class="panel-title">月度异常数量</span>
+              <div class="exception-month-legend" id="exceptionMonthLegend"></div>
+            </div>
+            <div class="exception-month-wrap" id="exceptionMonthChart"></div>
+          </section>
+          <section class="panel">
             <div class="panel-head"><span class="panel-title">异常类型分布</span></div>
             <div class="exception-bars" id="exceptionTypeBars"></div>
           </section>
-          <section class="panel table-panel exception-person-panel">
-            <div class="panel-head"><span class="panel-title">异常统计</span></div>
+        </div>
+        <div class="grid-2 exception-summary-grid exception-detail-grid">
+          <section class="panel table-panel" id="exceptionStatisticsPanel">
+            <div class="panel-head"><span class="panel-title">异常统计</span><button class="expand-btn" id="expandExceptionTable" type="button" title="放大异常统计" aria-label="放大异常统计">⛶</button></div>
             <div class="table-wrap">
-              <table id="exceptionPersonTable">
-                <thead><tr><th>节点归属</th><th>处理人</th><th class="num">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th></tr></thead>
-                <tbody></tbody>
-              </table>
+              <table class="report-pivot" id="exceptionStatisticsTable"><thead></thead><tbody></tbody></table>
             </div>
+          </section>
+          <section class="panel" id="exceptionReasonPanel">
+            <div class="panel-head">
+              <span class="panel-title">根因分析</span>
+              <div class="table-tools"><span class="panel-meta" id="exceptionReasonTotal"></span><button class="expand-btn" id="expandExceptionReasons" type="button" title="放大根因分析" aria-label="放大根因分析">⛶</button></div>
+            </div>
+            <div class="exception-reasons" id="exceptionReasonBars"></div>
           </section>
         </div>
       </section>
@@ -963,7 +1015,7 @@
       const roleMonths = [...new Set(timelinessTaskDetails.filter(item =>
         (!start || item.deadlineDate >= start) && (!end || item.deadlineDate <= end)
       ).map(item => item.deadlineDate.slice(0, 7)))].sort();
-      const months = taskTrendMonths(roleMonths[0], roleMonths[roleMonths.length - 1]);
+      const months = reportMonths(roleMonths[0], roleMonths[roleMonths.length - 1]);
       const width = Math.max(520, months.length * 100 + 110);
       const x = index => months.length === 1 ? width / 2 : 70 + index * (width - 115) / (months.length - 1);
       const y = value => 215 - Number(value) * 1.75;
@@ -1185,7 +1237,7 @@
     }
 
     let timelinessTaskDetails = buildTaskDetails();
-    function taskTrendMonths(start, end) {
+    function reportMonths(start, end) {
       const toMonthIndex = date => {
         const [year, month] = date.split('-').map(Number);
         return year * 12 + month - 1;
@@ -1296,6 +1348,15 @@
     taskDialogBackdrop.addEventListener('click', event => { if (event.target === taskDialogBackdrop) closeTaskDialog(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !taskDialogBackdrop.hidden) closeTaskDialog(); });
 
+    const exceptionTypes = ['预约异常','还箱异常','提箱异常','国外查验'];
+    const exceptionTypeColors = ['var(--chart-1)','var(--chart-4)','var(--chart-3)','var(--chart-2)'];
+    const exceptionReasons = [
+      '海关查验', 'Closed area', 'No empty return APP', '爆仓/拿不到约', 'PO失效',
+      '指定送仓时间无法匹配', '集货/发货时效慢', '改快递/成本增加', '跑空等异常费用',
+      '改约/删约', '拒收', '人员过失', '其他', '报价先天不足', '作业协调不足',
+      '账单归属有误', '供应商临时涨价', '供应商隐性附加费'
+    ];
+    const exceptionStatuses = ['待处理', '处理中', '已结束'];
     const exceptionOwnerPlans = [
       {owner:'张伟',open:5,closed:2,overdue:2},
       {owner:'李娜',open:4,closed:2,overdue:1},
@@ -1319,8 +1380,6 @@
       return `${exceptionDateValue(date)} ${time}`;
     }
     function buildExceptionDetails() {
-      const types = ['预约异常','还箱异常','提箱异常','国外查验'];
-      const reasons = ['供应商','客户资料','海关查验','操作遗漏'];
       const documentTypes = ['业务委托单','报关资料单','费用确认单'];
       const nodeByType = {'预约异常':'预约','还箱异常':'还箱','提箱异常':'提箱','国外查验':'清关放行'};
       const solutions = ['等待供应商反馈','已联系客户补充资料','已提交替代处理方案','等待业务节点确认'];
@@ -1337,7 +1396,7 @@
           const etdDate = new Date(exceptionToday.getFullYear(), exceptionToday.getMonth() + ((serial - 1) % 3) - 1, (serial % 20) + 1);
           const etaDate = new Date(etdDate);
           etaDate.setDate(etaDate.getDate() + 7);
-          const type = types[(serial + ownerIndex) % types.length];
+          const type = exceptionTypes[(serial + ownerIndex) % exceptionTypes.length];
           const progress = closed ? '已结束' : index % 2 === 0 ? '待处理' : '处理中';
           const createdDateValue = exceptionDateValue(createdDate);
           const endDateValue = endDate ? exceptionDateValue(endDate) : '';
@@ -1345,12 +1404,12 @@
           const etaDateValue = exceptionDateValue(etaDate);
           rows.push({
             documentNo:`DOC${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
-            exceptionName:`${type}跟进`,
+            exceptionName:type,
             type,
             orderNo:`${['SH','NB','SZ','QD','XM'][serial % 5]}${exceptionToday.getFullYear()}${String(serial).padStart(7, '0')}`,
             progress,
             progressClass:progress === '已结束' ? 'status' : progress === '待处理' ? 'status warn' : 'status neutral',
-            reason:reasons[(serial + ownerIndex) % reasons.length],
+            reason:exceptionReasons[(serial - 1) % exceptionReasons.length],
             documentType:documentTypes[(serial + ownerIndex) % documentTypes.length],
             node:nodeByType[type],
             registrar:exceptionOwnerPlans[(ownerIndex + 1) % exceptionOwnerPlans.length].owner,
@@ -1378,15 +1437,12 @@
     const exceptionDetailBackdrop = document.getElementById('exceptionDetailBackdrop');
     const exceptionDatePopover = document.getElementById('exceptionDatePopover');
     const exceptionRangeTrigger = document.getElementById('exceptionRangeTrigger');
-    let currentExceptionDialog = {view:'',node:''};
+    let currentExceptionDialog = {view:'',name:''};
 
-    function isExceptionUnprocessed(item) {
-      return item.progress === '待处理' || item.progress === '处理中';
-    }
     function isExceptionOverdue(item) {
       const cutoff = new Date(exceptionToday);
       cutoff.setDate(cutoff.getDate() - 14);
-      return isExceptionUnprocessed(item) && item.createdDateValue < exceptionDateValue(cutoff);
+      return item.progress !== '已结束' && item.createdDateValue < exceptionDateValue(cutoff);
     }
     function isExceptionNewThisWeek(item) {
       return item.createdDateValue >= exceptionDateValue(exceptionWeekStart) && item.createdDateValue <= exceptionDateValue(exceptionWeekEnd);
@@ -1394,91 +1450,135 @@
     function isExceptionClosedThisWeek(item) {
       return item.progress === '已结束' && item.endDateValue >= exceptionDateValue(exceptionWeekStart) && item.endDateValue <= exceptionDateValue(exceptionWeekEnd);
     }
+    function exceptionDateKey() {
+      return document.getElementById('exceptionTimeType').value === 'ETA' ? 'etaDateValue' : 'etdDateValue';
+    }
     function filteredExceptionDetails(includeTime = true) {
       const type = document.getElementById('exceptionTypeFilter').value;
       const handler = document.getElementById('exceptionHandlerFilter').value;
-      const timeKey = document.getElementById('exceptionTimeType').value === 'ETA' ? 'etaDateValue' : 'etdDateValue';
+      const timeKey = exceptionDateKey();
       return exceptionDetails.filter(item =>
         (!type || item.type === type) &&
         (!handler || item.handler === handler) &&
         (!includeTime || (item[timeKey] >= exceptionRangeStart && item[timeKey] <= exceptionRangeEnd))
       );
     }
-    function exceptionRowsForView(view = '', node = '') {
+    function exceptionRowsForView(view = '', name = '') {
       const timedRows = filteredExceptionDetails(true);
       const weeklyRows = filteredExceptionDetails(false);
-      if (node) return timedRows.filter(item => item.node === node);
+      if (name) return timedRows.filter(item => item.exceptionName === name);
       if (view === 'overdue') return timedRows.filter(isExceptionOverdue);
-      if (view === 'unprocessed') return timedRows.filter(isExceptionUnprocessed);
+      if (view === 'pending') return timedRows.filter(item => item.progress === '待处理');
+      if (view === 'processing') return timedRows.filter(item => item.progress === '处理中');
       if (view === 'newThisWeek') return weeklyRows.filter(isExceptionNewThisWeek);
       if (view === 'closedThisWeek') return weeklyRows.filter(isExceptionClosedThisWeek);
       return timedRows;
     }
-    function renderExceptionKpis() {
-      const timedRows = filteredExceptionDetails(true);
+    function renderExceptionKpis(timedRows) {
       const weeklyRows = filteredExceptionDetails(false);
       document.getElementById('exceptionOverdueValue').textContent = timedRows.filter(isExceptionOverdue).length;
-      document.getElementById('exceptionUnprocessedValue').textContent = timedRows.filter(isExceptionUnprocessed).length;
+      document.getElementById('exceptionPendingValue').textContent = timedRows.filter(item => item.progress === '待处理').length;
+      document.getElementById('exceptionProcessingValue').textContent = timedRows.filter(item => item.progress === '处理中').length;
       document.getElementById('exceptionNewValue').textContent = weeklyRows.filter(isExceptionNewThisWeek).length;
       document.getElementById('exceptionClosedValue').textContent = weeklyRows.filter(isExceptionClosedThisWeek).length;
       const period = `${exceptionDateValue(exceptionWeekStart)} 至 ${exceptionDateValue(exceptionWeekEnd)}`;
       document.getElementById('exceptionNewPeriod').textContent = period;
       document.getElementById('exceptionClosedPeriod').textContent = period;
     }
-    function renderExceptionTypeDistribution() {
-      const types = ['预约异常','还箱异常','提箱异常','国外查验'];
-      const colors = ['var(--chart-1)','var(--chart-4)','var(--chart-3)','var(--chart-2)','var(--chart-8)'];
-      const rows = filteredExceptionDetails(true);
-      const counts = types.map((type,index) => ({type,color:colors[index],count:rows.filter(item => item.type === type).length})).filter(item => item.count > 0).sort((a,b) => b.count - a.count);
+    function renderExceptionTypeDistribution(rows) {
+      const counts = exceptionTypes.map((type,index) => ({type,color:exceptionTypeColors[index],count:rows.filter(item => item.type === type).length})).filter(item => item.count > 0).sort((a,b) => b.count - a.count);
       const max = Math.max(1, ...counts.map(item => item.count));
       document.getElementById('exceptionTypeBars').innerHTML = counts.length ? counts.map(item => `<div class="exception-bar-row"><span class="exception-bar-label">${item.type}</span><div class="exception-bar-track"><div class="exception-bar-fill" style="width:${item.count / max * 100}%;background:${item.color}"></div></div><span class="exception-bar-count">${item.count}项</span></div>`).join('') : '<div class="empty-cell">暂无异常数据</div>';
     }
-    function renderExceptionStatistics() {
-      const rows = filteredExceptionDetails(true);
-      const nodeOrder = ['预约','提箱','还箱','清关放行'];
-      const dateKey = document.getElementById('exceptionTimeType').value === 'ETA' ? 'etaDateValue' : 'etdDateValue';
-      const months = [...new Set(rows.map(item => item[dateKey]?.slice(0,7)).filter(Boolean))].sort();
-      const table = document.getElementById('exceptionPersonTable');
-      table.querySelector('thead').innerHTML = `<tr><th rowspan="2">节点归属</th><th rowspan="2">处理人</th>${months.map(month => `<th class="exception-month" colspan="4">${month.slice(0,4)}年${Number(month.slice(5))}月</th>`).join('')}</tr><tr>${months.map(() => '<th class="num exception-month-start">异常总数</th><th class="num">已处理</th><th class="num">未处理</th><th class="num">已超时</th>').join('')}</tr>`;
-      const groups = new Map();
+    function renderExceptionReasons(rows) {
+      const counts = new Map(exceptionReasons.map(reason => [reason, 0]));
       rows.forEach(item => {
-        const key = `${item.node}|${item.handler}`;
-        if (!groups.has(key)) groups.set(key, {node:item.node,handler:item.handler,months:new Map()});
-        const group = groups.get(key);
-        const month = item[dateKey]?.slice(0,7);
-        if (!month) return;
-        if (!group.months.has(month)) group.months.set(month, {total:0,processed:0,unprocessed:0,overdue:0});
-        const stats = group.months.get(month);
-        stats.total += 1;
-        stats.processed += item.progress === '已结束' ? 1 : 0;
-        stats.unprocessed += isExceptionUnprocessed(item) ? 1 : 0;
-        stats.overdue += isExceptionOverdue(item) ? 1 : 0;
+        const reason = counts.has(item.reason) ? item.reason : '其他';
+        counts.set(reason, counts.get(reason) + 1);
       });
-      const groupedRows = [...groups.values()].sort((left, right) => nodeOrder.indexOf(left.node) - nodeOrder.indexOf(right.node) || left.handler.localeCompare(right.handler, 'zh-CN'));
-      const tbody = document.querySelector('#exceptionPersonTable tbody');
-      if (!groupedRows.length) {
-        tbody.innerHTML = `<tr><td class="empty-cell" colspan="${2 + months.length * 4}">当前查询条件下暂无异常数据</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = groupedRows.map((item, index) => {
-        const firstNodeRow = index === 0 || groupedRows[index - 1].node !== item.node;
-        let rowSpan = 0;
-        if (firstNodeRow) {
-          rowSpan = 1;
-          while (groupedRows[index + rowSpan]?.node === item.node) rowSpan += 1;
-        }
-        const nodeCell = firstNodeRow ? `<td class="group-cell" rowspan="${rowSpan}"><button class="person-detail-btn" type="button" data-exception-node="${item.node}">${item.node}</button></td>` : '';
-        const monthCells = months.map(month => {
-          const stats = item.months.get(month) || {total:0,processed:0,unprocessed:0,overdue:0};
-          return `<td class="num exception-month-start">${stats.total}</td><td class="num">${stats.processed}</td><td class="num">${stats.unprocessed}</td><td class="num${stats.overdue ? ' rate bad' : ''}">${stats.overdue}</td>`;
-        }).join('');
-        return `<tr>${nodeCell}<td>${item.handler}</td>${monthCells}</tr>`;
-      }).join('');
+      const ordered = [...counts].sort((a, b) => b[1] - a[1]);
+      const max = Math.max(1, ...counts.values());
+      document.getElementById('exceptionReasonTotal').textContent = `共 ${rows.length} 项`;
+      document.getElementById('exceptionReasonBars').innerHTML = ordered.map(([reason, count]) => `
+        <div class="exception-bar-row">
+          <span class="exception-bar-label">${reason}</span>
+          <div class="exception-bar-track"><div class="exception-bar-fill" style="width:${count / max * 100}%"></div></div>
+          <span class="exception-bar-count">${count}项</span>
+        </div>`).join('');
     }
+
+    function exceptionMonthLabel(month) {
+      return `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
+    }
+    function renderExceptionMonths(rows, months) {
+      const selected = document.getElementById('exceptionTypeFilter').value;
+      const types = exceptionTypes.map((type, index) => ({type, color:exceptionTypeColors[index]}))
+        .filter(item => !selected || selected === item.type);
+      document.getElementById('exceptionMonthLegend').innerHTML = types.map(item =>
+        `<span><i style="background:${item.color}"></i>${item.type}</span>`).join('');
+      const counts = months.map(month => types.map(item =>
+        rows.filter(row => row.month === month && row.type === item.type).length));
+      const peak = Math.max(1, ...counts.flat());
+      const step = Math.ceil(peak / 4);
+      const max = Math.ceil(peak / step) * step;
+      const ticks = [];
+      for (let value = 0; value <= max; value += step) {
+        ticks.push(`<span style="bottom:${value / max * 100}%">${value}</span>`);
+      }
+      const groups = months.map((month, index) => {
+        const label = exceptionMonthLabel(month);
+        const bars = types.map((item, column) => {
+          const count = counts[index][column];
+          const title = `${label} · ${item.type} ${count}项`;
+          return `<div class="exception-month-bar" role="img" aria-label="${title}" title="${title}" style="height:${count / max * 100}%;background:${item.color}"><span class="vbar-value">${count}</span></div>`;
+        }).join('');
+        return `<div class="exception-month-group"><div class="exception-month-bars">${bars}</div><span class="exception-month-label">${label}</span></div>`;
+      }).join('');
+      document.getElementById('exceptionMonthChart').innerHTML = `
+        <div class="exception-month-chart" style="--grid-step:${step / max * 100}%">
+          <div class="exception-month-axis">${ticks.join('')}</div>
+          <div class="exception-month-groups">${groups}</div>
+        </div>`;
+    }
+
+    function renderExceptionStatistics(rows, months) {
+      const table = document.getElementById('exceptionStatisticsTable');
+      const metrics = ['异常总数', ...exceptionStatuses];
+      const periods = [...months, '期间合计'];
+      const monthHeaders = [...months.map(exceptionMonthLabel), '期间合计'].map(label =>
+        `<th class="month-start" colspan="${metrics.length}">${label}</th>`).join('');
+      const metricHeaders = periods.map(() => metrics.map((label, index) =>
+        `<th class="num${index === 0 ? ' month-start' : ''}">${label}</th>`).join('')).join('');
+      const columnCount = periods.length * metrics.length;
+      table.style.minWidth = `calc(var(--org-width) + ${columnCount * 92}px)`;
+      table.querySelector('colgroup')?.remove();
+      table.insertAdjacentHTML('afterbegin', '<colgroup><col style="width:var(--org-width)"></colgroup>');
+      table.tHead.innerHTML = `<tr><th class="sticky-org" rowspan="2">异常名称</th>${monthHeaders}</tr><tr>${metricHeaders}</tr>`;
+      const cells = records => periods.map((period, index) => {
+        const isTotal = index === months.length;
+        const scope = isTotal ? records : records.filter(item => item.month === period);
+        const values = [scope.length, ...exceptionStatuses.map(status => scope.filter(item => item.progress === status).length)];
+        return values.map((value, column) =>
+          `<td class="num${column === 0 ? ' month-start' : ''}${isTotal ? ' total-cell' : index % 2 ? ' month-alt' : ''}">${value}</td>`).join('');
+      }).join('');
+      const selected = document.getElementById('exceptionTypeFilter').value;
+      const names = selected ? [selected] : exceptionTypes;
+      const details = names.map(name => {
+        const records = rows.filter(item => item.exceptionName === name);
+        return `<tr><td class="sticky-org"><button class="person-detail-btn" type="button" data-exception-name="${name}">${name}</button></td>${cells(records)}</tr>`;
+      });
+      table.tBodies[0].innerHTML = `<tr class="grand-total"><td class="sticky-org">明细合计</td>${cells(rows)}</tr>` + details.join('');
+    }
+
     function renderExceptionReport() {
-      renderExceptionKpis();
-      renderExceptionTypeDistribution();
-      renderExceptionStatistics();
+      const dateKey = exceptionDateKey();
+      const rows = filteredExceptionDetails().map(item => ({...item, month:item[dateKey].slice(0, 7)}));
+      const months = reportMonths(exceptionRangeStart, exceptionRangeEnd);
+      renderExceptionKpis(rows);
+      renderExceptionTypeDistribution(rows);
+      renderExceptionMonths(rows, months);
+      renderExceptionReasons(rows);
+      renderExceptionStatistics(rows, months);
     }
     function closeExceptionDetail() {
       exceptionDetailBackdrop.hidden = true;
@@ -1486,17 +1586,17 @@
     }
     function renderExceptionDetailRows() {
       const status = document.getElementById('exceptionDialogStatusFilter').value;
-      const rows = exceptionRowsForView(currentExceptionDialog.view, currentExceptionDialog.node)
+      const rows = exceptionRowsForView(currentExceptionDialog.view, currentExceptionDialog.name)
         .filter(item => !status || item.progress === status)
         .sort((left, right) => right.createdTime.localeCompare(left.createdTime));
       document.querySelector('#exceptionDetailTable tbody').innerHTML = rows.length ? rows.map(item => `<tr>
         <td>${item.documentNo}</td><td>${item.exceptionName}</td><td>${item.type}</td><td>${item.orderNo}</td><td><span class="${item.progressClass}">${item.progress}</span></td><td>${item.reason}</td><td>${item.documentType}</td><td>${item.node}</td><td>${item.registrar}</td><td>${item.latestHandler}</td><td>${item.latestSolution}</td><td>${item.handler}</td><td>${item.endSubmitter}</td><td>${item.endTime}</td><td>${item.createdTime}</td><td>${item.linkedTask}</td><td>${item.etd}</td><td>${item.eta}</td>
       </tr>`).join('') : '<tr><td class="empty-cell" colspan="18">当前异常状态下暂无数据</td></tr>';
     }
-    function openExceptionDetail(view = '', node = '') {
-      const titles = {overdue:'已超时异常详情',unprocessed:'未处理异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
-      currentExceptionDialog = {view,node};
-      document.getElementById('exceptionDetailTitle').textContent = node ? `${node}异常详情` : titles[view] || '异常详情';
+    function openExceptionDetail(view = '', name = '') {
+      const titles = {overdue:'已超时异常详情',pending:'待处理异常详情',processing:'处理中异常详情',newThisWeek:'本周新增异常详情',closedThisWeek:'本周关闭异常详情'};
+      currentExceptionDialog = {view,name};
+      document.getElementById('exceptionDetailTitle').textContent = name ? `${name}详情` : titles[view] || '异常详情';
       document.getElementById('exceptionDialogStatusFilter').value = '';
       renderExceptionDetailRows();
       exceptionDetailBackdrop.hidden = false;
@@ -1504,9 +1604,9 @@
     }
 
     document.querySelectorAll('[data-exception-view]').forEach(button => button.addEventListener('click', () => openExceptionDetail(button.dataset.exceptionView)));
-    document.querySelector('#exceptionPersonTable tbody').addEventListener('click', event => {
-      const button = event.target.closest('[data-exception-node]');
-      if (button) openExceptionDetail('', button.dataset.exceptionNode);
+    document.querySelector('#exceptionStatisticsTable tbody').addEventListener('click', event => {
+      const button = event.target.closest('[data-exception-name]');
+      if (button) openExceptionDetail('', button.dataset.exceptionName);
     });
     document.getElementById('exceptionDialogStatusFilter').addEventListener('change', renderExceptionDetailRows);
     document.getElementById('closeExceptionDetail').addEventListener('click', closeExceptionDetail);
@@ -2094,6 +2194,8 @@
     wireExpand('expandTaskMetrics');
     wireExpand('expandTaskTrend');
     wireExpand('expandPersonnelTask');
+    wireExpand('expandExceptionTable');
+    wireExpand('expandExceptionReasons');
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeExpanded(); });
 
     document.querySelectorAll('.table-search').forEach(input => input.addEventListener('input', () => {
