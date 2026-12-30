@@ -1715,8 +1715,13 @@
       if (currentRole === '进口单证') {
         const lcl = importDocumentOrders.find(order => order.label === 'LCL');
         importLcl = allocateEmployeeTotal('lclTickets', Math.round(lcl.value * viewFactor));
-        importFclFeu = allocateEmployeeTotal('feu', Math.round(importDocumentFeu[0].value * viewFactor));
-        importConsolFeu = allocateEmployeeTotal('feu', Math.round(importDocumentFeu[1].value * viewFactor));
+      }
+      if (currentRole === '进口单证' || currentRole === '进口操作') {
+        const feuBreakdown = config.kpis[1][3];
+        const fcl = feuBreakdown.find(item => item.label === 'FCL');
+        const consol = feuBreakdown.find(item => item.label === 'CONSOL');
+        importFclFeu = allocateEmployeeTotal('feu', Math.round(fcl.value * viewFactor));
+        importConsolFeu = allocateEmployeeTotal('feu', Math.round(consol.value * viewFactor));
       }
       return baseEmployeeData.map((item, index) => {
         return {
@@ -1795,6 +1800,10 @@
         document.getElementById('serviceDonut').style.background = `conic-gradient(var(--chart-1) 0 ${share1}%, var(--chart-3) ${share1}% ${share1 + share2}%, var(--chart-2) ${share1 + share2}% 100%)`;
       }
       document.getElementById('chartMetric').hidden = config.metrics.length === 1;
+      const feuLabel = currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' :
+        (currentRole === '客服' || currentRole === '出口操作（整箱）') ? 'FCL(FEU)' : 'FEU';
+      document.querySelector('#chartMetric [data-metric="feu"]').textContent = feuLabel;
+      document.querySelector('#chartMetric [data-metric="cbm"]').textContent = 'LCL(CBM)';
       document.querySelectorAll('#chartMetric button').forEach(button => {
         button.hidden = !config.metrics.includes(button.dataset.metric);
       });
@@ -2014,7 +2023,7 @@
       const maxBarHeight = expanded ? Math.max(320, window.innerHeight - 165) : 176;
       const ticketMode = metric === 'tickets';
       const ticketLegend = document.getElementById('ticketLegend');
-      const feuStack = currentRole === '进口单证' && metric === 'feu';
+      const feuStack = (currentRole === '进口单证' || currentRole === '进口操作') && metric === 'feu';
       ticketLegend.classList.toggle('show', ticketMode || feuStack);
       const ticketTypes = feuStack ? ['fcl','consol'] : roleConfigs[currentRole].ticketTypes;
       ticketLegend.querySelectorAll('[data-ticket-type]').forEach(item => {
