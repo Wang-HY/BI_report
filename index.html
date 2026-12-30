@@ -399,23 +399,21 @@
     #workTable td { height: 40px; background-color: #fff; }
     #workTable .month-start { border-left: 1px solid #d9d9d9; }
     #workTable td.month-alt { background-color: #fafafa; }
-    #workTable .sticky-org, #workTable .sticky-owner, #workTable .total-cell { position: sticky; z-index: 2; }
+    #workTable .sticky-org, #workTable .sticky-owner { position: sticky; z-index: 2; }
     #workTable .sticky-org { left: 0; background: #f8f8f8; border-right: 1px solid #dedede; }
     #workTable .sticky-owner { left: var(--org-width); font-weight: 500; }
     #workTable .total-cell { background-color: #f7f7f7; font-weight: 600; }
-    #workTable .total-end { box-shadow: 3px 0 4px -2px #0002; }
-    #workTable thead .sticky-org, #workTable thead .sticky-owner, #workTable thead .total-cell { z-index: 5; background: #f0f0f0; font-weight: 600; }
+    #workTable thead .sticky-org, #workTable thead .sticky-owner { z-index: 5; background: #f0f0f0; font-weight: 600; }
     #workTable .group-start td { border-top: 1px solid #d7d7d7; }
     #workTable .missing { color: #a5a5a5; }
     #workTable .org-total td, #workTable .grand-total td { background-color: #fff3e3; font-weight: 600; }
     #workTable .org-total .num:not(.missing), #workTable .grand-total .num:not(.missing) { color: #c45b00; }
-    #workTable .grand-total .sticky-org { text-align: center; }
+    #workTable .grand-total td { position: sticky; top: 68px; z-index: 4; }
+    #workTable .grand-total .sticky-org { z-index: 5; text-align: center; }
     #workTable tbody tr:not(.org-total, .grand-total):hover td:not(.sticky-org) { background-color: #f1f1f1; }
     @media (max-width: 760px) {
       #workTable { --org-width: 108px; --owner-width: 88px; }
       #workTable th, #workTable td { padding: 0 6px; }
-      #workTable .total-cell { position: static; }
-      #workTable thead .total-cell { position: sticky; z-index: 3; left: auto !important; }
     }
     tbody tr:hover { background: #f7fbfd; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -1891,8 +1889,8 @@
         if (period >= workRangeStart.slice(0, 7) && period <= workRangeEnd.slice(0, 7)) months.push(month);
       }
       const totalAttributes = index => {
-        const end = index === metrics.length - 1 ? ' total-end' : '';
-        return `class="num total-cell${end}" style="left:calc(var(--org-width) + var(--owner-width) + ${index} * var(--total-width))"`;
+        const start = index === 0 ? ' month-start' : '';
+        return `class="num total-cell${start}"`;
       };
       const monthClass = (monthIndex, metricIndex) =>
         `num${metricIndex === 0 ? ' month-start' : ''}${monthIndex % 2 ? ' month-alt' : ''}`;
@@ -1907,13 +1905,9 @@
       const monthWidth = 82;
       table.style.minWidth = `calc(var(--org-width) + var(--owner-width) + ${metrics.length} * var(--total-width) + ${months.length * metrics.length * monthWidth}px)`;
       table.querySelector('colgroup')?.remove();
-      table.insertAdjacentHTML('afterbegin', `<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)"><col span="${metrics.length}" style="width:var(--total-width)">${months.length ? `<col span="${months.length * metrics.length}">` : ''}</colgroup>`);
-      table.querySelector('thead').innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th><th class="total-cell total-end" style="left:calc(var(--org-width) + var(--owner-width))" colspan="${metrics.length}">期间合计</th>${monthHeaders}</tr><tr>${totals}${metricHeaders}</tr>`;
+      table.insertAdjacentHTML('afterbegin', `<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)">${months.length ? `<col span="${months.length * metrics.length}">` : ''}<col span="${metrics.length}" style="width:var(--total-width)"></colgroup>`);
+      table.querySelector('thead').innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th>${monthHeaders}<th class="month-start" colspan="${metrics.length}">期间合计</th></tr><tr>${metricHeaders}${totals}</tr>`;
       const body = table.querySelector('tbody');
-      if (!source.length) {
-        body.innerHTML = `<tr><td class="empty-cell" colspan="${columnCount}">当前筛选条件下暂无业务量数据</td></tr>`;
-        return;
-      }
       const groups = [...config.organizations, '未分配组织'].map(organization => {
         const records = source.filter(item => item.organization === organization);
         const employees = [...new Set(records.map(item => item.employee))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
@@ -1933,9 +1927,12 @@
             return `<td class="${monthClass(index, column)}${values ? '' : ' missing'}">${value}</td>`;
           }).join('');
         }).join('');
-        return totalCells + monthCells;
+        return monthCells + totalCells;
       }
-      const html = [];
+      const html = [`<tr class="grand-total"><td class="sticky-org" colspan="2">明细合计</td>${cells(summarizeWorkRows(source, metrics))}</tr>`];
+      if (!source.length) {
+        html.push(`<tr><td class="empty-cell" colspan="${columnCount}">当前筛选条件下暂无业务量数据</td></tr>`);
+      }
       groups.forEach(group => {
         const span = group.rows.length + Number(showSummary);
         group.rows.forEach((row, index) => {
@@ -1946,9 +1943,6 @@
           html.push(`<tr class="org-total"><td class="sticky-owner">汇总</td>${cells(summarizeWorkRows(group.records, metrics))}</tr>`);
         }
       });
-      if (showSummary) {
-        html.push(`<tr class="grand-total"><td class="sticky-org" colspan="2">明细合计</td>${cells(summarizeWorkRows(source, metrics))}</tr>`);
-      }
       body.innerHTML = html.join('');
     }
     document.getElementById('workOrgSummary').addEventListener('change', renderWorkGroupTable);
