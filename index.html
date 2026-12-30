@@ -276,6 +276,11 @@
     .exception-month-legend i { width:9px; height:9px; }
     .exception-month-wrap { overflow-x:auto; padding:20px 16px 8px; }
     .exception-month-chart { display:flex; height:222px; font-size:12px; }
+    .is-expanded .exception-month-wrap { flex:1; min-height:0; padding:36px 28px 20px; }
+    .is-expanded .exception-month-chart { height:100%; min-height:222px; font-size:14px; }
+    .is-expanded .exception-month-group { flex-basis:176px; }
+    .is-expanded .exception-month-bar { width:34px; }
+    .is-expanded .exception-month-bar .vbar-value { top:-21px; font-size:14px; }
     .exception-month-axis { position:sticky; left:0; z-index:1; flex:0 0 30px; height:calc(100% - 30px); background:#fff; color:var(--muted); }
     .exception-month-axis span { position:absolute; right:8px; transform:translateY(50%); }
     .exception-month-groups { flex:1; display:flex; }
@@ -455,6 +460,10 @@
     .report-pivot .grand-total td { position: sticky; top: 68px; z-index: 4; }
     .report-pivot .grand-total .sticky-org { z-index: 5; text-align: center; }
     .report-pivot tbody tr:not(.org-total, .grand-total):hover td:not(.sticky-org) { background-color: #f1f1f1; }
+    #exceptionStatisticsTable .exception-total {
+      border-right: 1px solid #b9c4d1;
+      font-weight: 700;
+    }
     @media (max-width: 760px) {
       .report-pivot { --org-width: 108px; --owner-width: 88px; }
       .report-pivot th, .report-pivot td { padding: 0 6px; }
@@ -820,10 +829,13 @@
         </div>
 
         <div class="grid-2 exception-summary-grid">
-          <section class="panel">
+          <section class="panel" id="exceptionMonthPanel">
             <div class="panel-head exception-month-head">
               <span class="panel-title">月度异常数量</span>
-              <div class="exception-month-legend" id="exceptionMonthLegend"></div>
+              <div class="table-tools">
+                <div class="exception-month-legend" id="exceptionMonthLegend"></div>
+                <button class="expand-btn" id="expandExceptionMonth" type="button" title="放大月度异常数量" aria-label="放大月度异常数量">⛶</button>
+              </div>
             </div>
             <div class="exception-month-wrap" id="exceptionMonthChart"></div>
           </section>
@@ -1545,8 +1557,9 @@
       const periods = [...months, '期间合计'];
       const monthHeaders = [...months.map(exceptionMonthLabel), '期间合计'].map(label =>
         `<th class="month-start" colspan="${metrics.length}">${label}</th>`).join('');
+      const metricClass = index => index === 0 ? 'num month-start exception-total' : 'num';
       const metricHeaders = periods.map(() => metrics.map((label, index) =>
-        `<th class="num${index === 0 ? ' month-start' : ''}">${label}</th>`).join('')).join('');
+        `<th class="${metricClass(index)}">${label}</th>`).join('')).join('');
       const columnCount = periods.length * metrics.length;
       table.style.minWidth = `calc(var(--org-width) + ${columnCount * 92}px)`;
       table.querySelector('colgroup')?.remove();
@@ -1557,7 +1570,7 @@
         const scope = isTotal ? records : records.filter(item => item.month === period);
         const values = [scope.length, ...exceptionStatuses.map(status => scope.filter(item => item.progress === status).length)];
         return values.map((value, column) =>
-          `<td class="num${column === 0 ? ' month-start' : ''}${isTotal ? ' total-cell' : index % 2 ? ' month-alt' : ''}">${value}</td>`).join('');
+          `<td class="${metricClass(column)}${isTotal ? ' total-cell' : index % 2 ? ' month-alt' : ''}">${value}</td>`).join('');
       }).join('');
       const selected = document.getElementById('exceptionTypeFilter').value;
       const names = selected ? [selected] : exceptionTypes;
@@ -2192,6 +2205,7 @@
     wireExpand('expandTaskMetrics');
     wireExpand('expandTaskTrend');
     wireExpand('expandPersonnelTask');
+    wireExpand('expandExceptionMonth');
     wireExpand('expandExceptionTable');
     wireExpand('expandExceptionReasons');
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeExpanded(); });
