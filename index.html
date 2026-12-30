@@ -464,11 +464,11 @@
     .task-view-btn { height: 28px; padding: 0; border: 0; background: transparent; color: var(--blue); font-size: 12px; font-weight: 600; }
     .task-view-btn:hover { text-decoration: underline; }
 
-    .person-rate-legend { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+    .person-rate-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 10px 15px 0; color: var(--muted); font-size: 12px; }
     .person-rate-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
     .person-rate-legend i { width: 9px; height: 9px; display: inline-block; }
     .person-rate-chart-wrap { overflow-x: auto; padding: 14px 14px 10px; }
-    .person-rate-chart { min-width: 610px; height: 292px; display: grid; grid-template-columns: 42px 1fr; }
+    .person-rate-chart { min-width: 574px; height: 292px; display: grid; grid-template-columns: 42px 1fr; }
     .person-rate-axis { position: relative; height: 226px; margin-top: 22px; color: #758195; font-size: 10px; }
     .person-rate-axis span { position: absolute; right: 7px; transform: translateY(50%); }
     .person-rate-axis span:nth-child(1) { top: -5px; transform: none; }
@@ -479,15 +479,10 @@
     .person-rate-plot { position: relative; min-width: 0; padding-top: 22px; }
     .person-rate-grid { position: absolute; inset: 22px 0 28px; pointer-events: none; background: repeating-linear-gradient(to bottom, #e7ebf0 0, #e7ebf0 1px, transparent 1px, transparent 25%); border-bottom: 1px solid #cfd6df; }
     .person-rate-groups { position: relative; z-index: 1; height: 100%; display: flex; align-items: stretch; gap: 12px; }
-    .person-rate-group { min-width: 78px; flex: 1; display: grid; grid-template-rows: 1fr 28px; text-align: center; }
-    .person-rate-bars { min-height: 0; display: flex; align-items: end; justify-content: center; gap: 7px; }
-    .person-rate-bar { position: relative; width: 26px; min-height: 3px; background: var(--chart-1); }
-    .person-rate-bar.timely { background: var(--chart-2); }
-    .person-rate-bar .on-time-part { position:absolute; bottom:0; left:0; width:100%; background:#5470c6; }
-    .person-rate-bar .late-part { position:absolute; top:0; left:0; width:100%; background:#fac858; }
-    .person-rate-bar .on-time-part, .person-rate-bar .late-part { display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; line-height:1; }
-    .person-rate-bar .on-time-part { color:#fff; }
-    .person-rate-bar .late-part { color:#5c4611; }
+    .person-rate-group { min-width: 124px; flex: 1; display: grid; grid-template-rows: 1fr 28px; text-align: center; }
+    .person-rate-bars { min-height: 0; display: flex; align-items: end; justify-content: center; gap: 10px; }
+    .person-rate-bar { position: relative; width: 28px; min-height: 2px; }
+    .person-rate-empty { display:grid; place-items:end center; width:28px; color:#9ba8b9; font-size:12px; }
     #timeTable .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
     .total-task-table .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
@@ -503,7 +498,6 @@
     .task-trend-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 15px 0; color:var(--muted); font-size:12px; }
     .task-trend-legend span { display:inline-flex; align-items:center; gap:5px; }
     .task-trend-legend i { width:10px; height:10px; border-radius:50%; }
-    .task-trend-note { padding:0 15px 10px; color:var(--muted); font-size:12px; }
     #timelinessComposition { overflow-x:auto; }
     .task-line-chart { width:100%; min-width:520px; height:275px; display:block; }
     .person-rate-value { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); color: var(--ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
@@ -731,14 +725,14 @@
 
         <div class="grid-2 equal">
           <section class="panel" id="taskMetricsPanel">
-            <div class="panel-head"><span class="panel-title">各人员任务完成情况</span><div class="table-tools"><div class="person-rate-legend" id="personRateLegend"></div><div class="chart-switch" id="personChartMode"><button class="active" type="button" data-person-mode="rates">统计</button><button type="button" data-person-mode="tasks">任务</button></div><button class="expand-btn" id="expandTaskMetrics" type="button" title="放大人员任务完成情况" aria-label="放大人员任务完成情况">⛶</button></div></div>
+            <div class="panel-head task-trend-head"><span class="panel-title">各人员任务完成情况</span><div class="table-tools"><div class="chart-switch" id="personChartMode" aria-label="人员图指标"><button class="active" type="button" data-person-mode="completed" aria-pressed="true">完成率</button><button type="button" data-person-mode="timely" aria-pressed="false">及时完成率</button></div><button class="expand-btn" id="expandTaskMetrics" type="button" title="放大人员任务完成情况" aria-label="放大人员任务完成情况">⛶</button></div></div>
+            <div class="person-rate-legend" id="personRateLegend"></div>
             <div class="person-rate-chart-wrap"><div class="person-rate-chart" id="taskRateRows"></div></div>
           </section>
           <section class="panel">
             <div class="panel-head task-trend-head"><span class="panel-title">任务完成趋势图</span><div class="chart-switch" id="taskTrendMode" aria-label="趋势图指标"><button class="active" type="button" data-trend-mode="completed" aria-pressed="true">完成率</button><button type="button" data-trend-mode="timely" aria-pressed="false">及时完成率</button></div></div>
             <div class="task-trend-legend" id="taskTrendLegend"></div>
             <div id="timelinessComposition"></div>
-            <div class="task-trend-note">按任务截止月份统计，悬停数据点可查看数值</div>
           </section>
         </div>
 
@@ -1018,32 +1012,43 @@
       renderTimelinessComposition();
     }));
 
-    let personChartMode = 'rates';
+    let personChartMode = 'completed';
     function renderOwnerRateRows() {
       const selectedOwner = document.getElementById('timelinessOwner').value;
       const source = filteredTimelinessDetails();
       const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
       const owners = ownerOrder.filter(owner => (selectedOwner === '全部人员' || owner === selectedOwner) && source.some(item => item.owner === owner)).map(owner => ({owner, stats:summarizeTaskDetails(source.filter(item => item.owner === owner))}));
-      if (!owners.length) { document.getElementById('taskRateRows').innerHTML = '<div class="panel-body">暂无数据</div>'; document.getElementById('personRateLegend').innerHTML = ''; return; }
-      owners.sort((a,b) => personChartMode === 'tasks' ? b.stats.completed - a.stats.completed : b.stats.completed / b.stats.total - a.stats.completed / a.stats.total);
-      const maxCount = Math.max(1, ...owners.map(item => item.stats.completed));
-      document.getElementById('personRateLegend').innerHTML = personChartMode === 'tasks' ? '<span><i style="background:#5470c6"></i>及时完成</span><span><i style="background:#fac858"></i>超时完成</span>' : '<span><i style="background:#5470c6"></i>完成率</span><span><i style="background:#91cc75"></i>及时完成率</span>';
-      const groups = owners.map(({owner,stats}) => {
-        const completionRate = taskRate(stats.completed, stats.total);
-        const timelyRate = taskRate(stats.timely, stats.total);
-        const bars = personChartMode === 'tasks' ? `<div class="person-rate-bar" style="height:${stats.completed / maxCount * 100}%"><span class="person-rate-value">${stats.completed}项</span><span class="on-time-part" style="height:${stats.completed ? stats.timely / stats.completed * 100 : 0}%" title="及时完成 ${stats.timely}项">${stats.timely || ''}</span><span class="late-part" style="height:${stats.completed ? stats.lateCompleted / stats.completed * 100 : 0}%" title="超时完成 ${stats.lateCompleted}项">${stats.lateCompleted || ''}</span></div>` : `<div class="person-rate-bar" style="height:${completionRate}%"><span class="person-rate-value">${completionRate}%</span></div><div class="person-rate-bar timely" style="height:${timelyRate}%"><span class="person-rate-value">${timelyRate}%</span></div>`;
+      const selectedTask = document.getElementById('taskType').value;
+      const tasks = timelinessTaskStats.map((task, index) => ({type:task.type,color:taskTrendColors[index % taskTrendColors.length]}))
+        .filter(task => selectedTask === '全部任务' || task.type === selectedTask);
+      const legend = document.getElementById('personRateLegend');
+      legend.innerHTML = tasks.map(task => `<span><i style="background:${task.color}"></i>${task.type}</span>`).join('');
+      if (!owners.length) { document.getElementById('taskRateRows').innerHTML = '<div class="panel-body">当前筛选条件下暂无任务数据</div>'; return; }
+      owners.sort((a,b) => b.stats[personChartMode] / b.stats.total - a.stats[personChartMode] / a.stats.total);
+      const metricLabel = personChartMode === 'completed' ? '完成率' : '及时完成率';
+      const groups = owners.map(({owner}) => {
+        const bars = tasks.map(task => {
+          const stats = summarizeTaskDetails(source.filter(item => item.owner === owner && item.type === task.type));
+          if (!stats.total) return `<span class="person-rate-empty" title="${owner} · ${task.type}：暂无任务" aria-label="${owner} · ${task.type}：暂无任务">—</span>`;
+          const rate = taskRate(stats[personChartMode], stats.total);
+          const label = `${owner} · ${task.type} · ${metricLabel} ${rate}%，${stats[personChartMode]}/${stats.total}项`;
+          return `<div class="person-rate-bar" style="height:${rate}%;background:${task.color}" title="${label}" aria-label="${label}" tabindex="0"><span class="person-rate-value">${rate}%</span></div>`;
+        }).join('');
         return `<div class="person-rate-group" data-owner="${owner}">
           <div class="person-rate-bars">${bars}</div>
           <span class="person-rate-name">${owner}</span>
         </div>`;
       }).join('');
-      const ticks = personChartMode === 'tasks' ? [maxCount, maxCount * .75, maxCount * .5, maxCount * .25, 0].map(value => Math.round(value)) : ['100%','75%','50%','25%','0'];
+      const ticks = ['100%','75%','50%','25%','0'];
       document.getElementById('taskRateRows').innerHTML = `<div class="person-rate-axis">${ticks.map(value => `<span>${value}</span>`).join('')}</div><div class="person-rate-plot"><div class="person-rate-grid"></div><div class="person-rate-groups">${groups}</div></div>`;
     }
 
     document.querySelectorAll('#personChartMode button').forEach(button => button.addEventListener('click', () => {
       personChartMode = button.dataset.personMode;
-      document.querySelectorAll('#personChartMode button').forEach(item => item.classList.toggle('active', item === button));
+      document.querySelectorAll('#personChartMode button').forEach(item => {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      });
       renderOwnerRateRows();
     }));
 
