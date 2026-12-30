@@ -204,6 +204,7 @@
       margin-bottom: 14px;
     }
     .kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpis.total-task-only { grid-template-columns: minmax(0, 1fr); }
     .role-kpis.count-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .role-kpis.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .role-kpis.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -484,7 +485,7 @@
     .person-rate-plot { position: relative; min-width: 0; padding-top: 22px; }
     .person-rate-grid { position: absolute; inset: 22px 0 28px; pointer-events: none; background: repeating-linear-gradient(to bottom, #e7ebf0 0, #e7ebf0 1px, transparent 1px, transparent 25%); border-bottom: 1px solid #cfd6df; }
     .person-rate-groups { position: relative; z-index: 1; height: 100%; display: flex; align-items: stretch; gap: 12px; }
-    .person-rate-group { min-width: 124px; flex: 1; display: grid; grid-template-rows: 1fr 28px; text-align: center; }
+    .person-rate-group { min-width: var(--person-group-width, 124px); flex: 1; display: grid; grid-template-rows: 1fr 28px; text-align: center; }
     .person-rate-bars { min-height: 0; display: flex; align-items: end; justify-content: center; gap: 10px; }
     .person-rate-bar { position: relative; width: 28px; min-height: 2px; }
     .person-rate-empty { display:grid; place-items:end center; width:28px; color:#9ba8b9; font-size:12px; }
@@ -492,7 +493,9 @@
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
     #timeTable thead tr:first-child th { z-index:3; }
     #timeTable thead tr:nth-child(2) th { top:42px; z-index:2; }
-    .cargo-tag { display:inline-flex; align-items:center; padding:4px 8px; border:1px solid #cbd9ea; border-radius:4px; background:#f3f7fc; color:#48617e; font-size:12px; white-space:nowrap; }
+    .cargo-tag { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; white-space:nowrap; }
+    .cargo-tag span { display:inline-flex; align-items:center; gap:4px; }
+    .cargo-tag i { width:9px; height:9px; display:inline-block; }
     .task-trend-head { height:auto; min-height:48px; gap:8px; flex-wrap:wrap; padding:8px 15px; }
     .task-trend-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 15px 0; color:var(--muted); font-size:12px; }
     .task-trend-legend span { display:inline-flex; align-items:center; gap:5px; }
@@ -721,10 +724,10 @@
         </div>
 
         <div class="kpis" id="timelinessKpis">
-          <div class="kpi green"><div class="kpi-label">完成率</div><div class="kpi-value" id="timelinessCompletionValue"></div><button class="kpi-view" type="button" data-rate-view="completion">查看</button></div>
-          <div class="kpi"><div class="kpi-label">及时完成率</div><div class="kpi-value" id="timelinessTimelyValue"></div></div>
-          <div class="kpi orange"><div class="kpi-label">超时完成</div><div class="kpi-value" id="timelinessLateValue"></div><button class="kpi-view" type="button" data-task-status="lateCompleted">查看</button></div>
-          <div class="kpi red"><div class="kpi-label">超时未完成</div><div class="kpi-value" id="timelinessOverdueValue"></div><button class="kpi-view" type="button" data-task-status="overdueOpen">查看</button></div>
+          <div class="kpi green"><div class="kpi-label" id="timelinessCompletionLabel">完成率</div><div class="kpi-value" id="timelinessCompletionValue"></div><button class="kpi-view" type="button" data-rate-view="completion">查看</button></div>
+          <div class="kpi" data-individual-timing><div class="kpi-label">及时完成率</div><div class="kpi-value" id="timelinessTimelyValue"></div></div>
+          <div class="kpi orange" data-individual-timing><div class="kpi-label">超时完成</div><div class="kpi-value" id="timelinessLateValue"></div><button class="kpi-view" type="button" data-task-status="lateCompleted">查看</button></div>
+          <div class="kpi red" data-individual-timing><div class="kpi-label">超时未完成</div><div class="kpi-value" id="timelinessOverdueValue"></div><button class="kpi-view" type="button" data-task-status="overdueOpen">查看</button></div>
         </div>
 
         <div class="grid-2 equal">
@@ -910,7 +913,7 @@
       const config = timelinessRoleConfigs[currentTimelinessRole];
       const taskType = document.getElementById('taskType');
       const owner = document.getElementById('timelinessOwner');
-      taskType.innerHTML = '<option value="全部任务">任务类型：全部</option>' + config.tasks.map(item => `<option>${item.type}</option>`).join('');
+      taskType.innerHTML = '<option value="全部任务">任务类型：全部</option><option value="总任务">总任务</option>' + config.tasks.map(item => `<option>${item.type}</option>`).join('');
       owner.innerHTML = '<option value="全部人员">责任人：全部</option>' + config.owners.map(item => `<option>${item}</option>`).join('');
       const organizations = [...new Set(timelinessTaskDetails.map(item => item.organization))];
       document.getElementById('timelinessOrganization').innerHTML = '<option value="">所属组织：全部</option>' + organizations.map(item => `<option>${item}</option>`).join('');
@@ -924,7 +927,7 @@
       const cargo = document.getElementById('timelinessCargo').value;
       const organization = document.getElementById('timelinessOrganization').value;
       return timelinessTaskDetails.filter(item =>
-        (selectedTask === '全部任务' || item.type === selectedTask) &&
+        (selectedTask === '全部任务' || selectedTask === '总任务' || item.type === selectedTask) &&
         (selectedOwner === '全部人员' || item.owner === selectedOwner) &&
         (!start || item.deadlineDate >= start) && (!end || item.deadlineDate <= end) &&
         (!cargo || item.cargo === cargo) && (!organization || item.organization === organization)
@@ -934,6 +937,7 @@
     function renderTimelinessKpis() {
       const stats = summarizeTaskDetails(filteredTimelinessDetails());
       document.getElementById('timelinessCompletionValue').innerHTML = stats.total ? `${taskRate(stats.completed, stats.total)}<span class="kpi-unit">%</span>` : '—';
+      if (document.getElementById('taskType').value === '总任务') return;
       document.getElementById('timelinessTimelyValue').innerHTML = stats.total ? `${taskRate(stats.timely, stats.total)}<span class="kpi-unit">%</span>` : '—';
       document.getElementById('timelinessLateValue').innerHTML = `${stats.lateCompleted}<span class="kpi-unit">项</span>`;
       document.getElementById('timelinessOverdueValue').innerHTML = `${stats.overdueOpen}<span class="kpi-unit">项</span>`;
@@ -945,9 +949,12 @@
       const source = filteredTimelinessDetails();
       const chart = document.getElementById('timelinessComposition');
       const legend = document.getElementById('taskTrendLegend');
-      const tasks = timelinessTaskStats.map((task, index) => ({
+      const selectedTask = document.getElementById('taskType').value;
+      const totalSeries = {type:'总任务',color:taskTrendColors[3]};
+      const tasks = selectedTask === '总任务' ? [totalSeries] : timelinessTaskStats.map((task, index) => ({
         type:task.type, color:taskTrendColors[index % taskTrendColors.length]
       })).filter(task => source.some(item => item.type === task.type));
+      if (selectedTask === '全部任务' && taskTrendMode === 'completed' && source.length) tasks.push(totalSeries);
       legend.innerHTML = tasks.map(task => `<span><i style="background:${task.color}"></i>${task.type}</span>`).join('');
       if (!source.length) {
         chart.innerHTML = '<div class="panel-body">当前筛选条件下暂无任务数据</div>';
@@ -968,7 +975,7 @@
         let previous = false;
         let path = '';
         const points = months.map((month, index) => {
-          const stats = summarizeTaskDetails(source.filter(item => item.type === task.type && item.deadlineDate.startsWith(month)));
+          const stats = summarizeTaskDetails(source.filter(item => (task.type === '总任务' || item.type === task.type) && item.deadlineDate.startsWith(month)));
           if (!stats.total) { previous = false; return ''; }
           const rate = taskRate(stats[taskTrendMode], stats.total);
           path += `${previous ? ' L' : ' M'} ${x(index)} ${y(rate)}`;
@@ -987,9 +994,7 @@
       const matchingPoints = [...chart.querySelectorAll('[data-trend-point]')].filter(item =>
         item.dataset.month === point.dataset.month && item.dataset.rate === point.dataset.rate
       );
-      const heading = document.createElement('strong');
-      heading.textContent = point.dataset.month + ' · ' + (taskTrendMode === 'completed' ? '完成率' : '及时完成率');
-      tooltip.replaceChildren(heading);
+      tooltip.replaceChildren();
       matchingPoints.forEach(item => {
         const row = document.createElement('div');
         row.className = 'task-trend-tooltip-row';
@@ -1045,16 +1050,22 @@
       const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
       const owners = ownerOrder.filter(owner => (selectedOwner === '全部人员' || owner === selectedOwner) && source.some(item => item.owner === owner)).map(owner => ({owner, stats:summarizeTaskDetails(source.filter(item => item.owner === owner))}));
       const selectedTask = document.getElementById('taskType').value;
-      const tasks = timelinessTaskStats.map((task, index) => ({type:task.type,color:taskTrendColors[index % taskTrendColors.length]}))
+      const totalSeries = {type:'总任务',color:taskTrendColors[3]};
+      const tasks = selectedTask === '总任务' ? [totalSeries] : timelinessTaskStats.map((task, index) => ({type:task.type,color:taskTrendColors[index % taskTrendColors.length]}))
         .filter(task => selectedTask === '全部任务' || task.type === selectedTask);
+      if (selectedTask === '全部任务' && personChartMode === 'completed' && timelinessTaskStats.length) tasks.push(totalSeries);
+      const chart = document.getElementById('taskRateRows');
+      const groupWidth = Math.max(124, tasks.length * 38 + 10);
+      chart.style.setProperty('--person-group-width', `${groupWidth}px`);
+      chart.style.minWidth = `${Math.max(574, 42 + owners.length * groupWidth + Math.max(0, owners.length - 1) * 12)}px`;
       const legend = document.getElementById('personRateLegend');
       legend.innerHTML = tasks.map(task => `<span><i style="background:${task.color}"></i>${task.type}</span>`).join('');
-      if (!owners.length) { document.getElementById('taskRateRows').innerHTML = '<div class="panel-body">当前筛选条件下暂无任务数据</div>'; return; }
+      if (!owners.length) { chart.innerHTML = '<div class="panel-body">当前筛选条件下暂无任务数据</div>'; return; }
       owners.sort((a,b) => b.stats[personChartMode] / b.stats.total - a.stats[personChartMode] / a.stats.total);
       const metricLabel = personChartMode === 'completed' ? '完成率' : '及时完成率';
       const groups = owners.map(({owner}) => {
         const bars = tasks.map(task => {
-          const stats = summarizeTaskDetails(source.filter(item => item.owner === owner && item.type === task.type));
+          const stats = summarizeTaskDetails(source.filter(item => item.owner === owner && (task.type === '总任务' || item.type === task.type)));
           if (!stats.total) return `<span class="person-rate-empty" title="${owner} · ${task.type}：暂无任务" aria-label="${owner} · ${task.type}：暂无任务">—</span>`;
           const rate = taskRate(stats[personChartMode], stats.total);
           const label = `${owner} · ${task.type} · ${metricLabel} ${rate}%，${stats[personChartMode]}/${stats.total}项`;
@@ -1066,7 +1077,7 @@
         </div>`;
       }).join('');
       const ticks = ['100%','75%','50%','25%','0'];
-      document.getElementById('taskRateRows').innerHTML = `<div class="person-rate-axis">${ticks.map(value => `<span>${value}</span>`).join('')}</div><div class="person-rate-plot"><div class="person-rate-grid"></div><div class="person-rate-groups">${groups}</div></div>`;
+      chart.innerHTML = `<div class="person-rate-axis">${ticks.map(value => `<span>${value}</span>`).join('')}</div><div class="person-rate-plot"><div class="person-rate-grid"></div><div class="person-rate-groups">${groups}</div></div>`;
     }
 
     document.querySelectorAll('#personChartMode button').forEach(button => button.addEventListener('click', () => {
@@ -1080,28 +1091,36 @@
 
     function renderPersonnelTaskTable() {
       const selectedOwner = document.getElementById('timelinessOwner').value;
+      const selectedTask = document.getElementById('taskType').value;
+      const totalTask = document.getElementById('taskType').value === '总任务';
       const ownerOrder = timelinessRoleConfigs[currentTimelinessRole].owners;
       const source = filteredTimelinessDetails();
       const months = [...new Set(source.map(item => item.deadlineDate.slice(0, 7)))].sort();
       const table = document.getElementById('timeTable');
-      table.querySelector('thead').innerHTML = `<tr><th rowspan="2">所属组织</th><th rowspan="2">责任人</th><th rowspan="2">任务类型</th>${months.map(month => `<th class="time-month" colspan="3">${month.slice(0,4)}年${Number(month.slice(5))}月</th>`).join('')}</tr><tr>${months.map(() => '<th class="num time-month-start">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th>').join('')}</tr>`;
+      const columnCount = totalTask ? 2 : 3;
+      table.querySelector('thead').innerHTML = `<tr><th rowspan="2">所属组织</th><th rowspan="2">责任人</th><th rowspan="2">任务类型</th>${months.map(month => `<th class="time-month" colspan="${columnCount}">${month.slice(0,4)}年${Number(month.slice(5))}月</th>`).join('')}</tr><tr>${months.map(() => '<th class="num time-month-start">任务总数</th><th class="num">完成率</th>' + (totalTask ? '' : '<th class="num">及时完成率</th>')).join('')}</tr>`;
       const rows = [];
       ownerOrder.forEach(owner => {
         if (selectedOwner !== '全部人员' && selectedOwner !== owner) return;
-        const taskGroups = timelinessTaskStats.filter(task => source.some(item => item.owner === owner && item.type === task.type));
+        const taskGroups = totalTask && source.some(item => item.owner === owner) ? [{type:'总任务'}] :
+          timelinessTaskStats.filter(task => source.some(item => item.owner === owner && item.type === task.type));
+        if (selectedTask === '全部任务' && taskGroups.length) taskGroups.push({type:'总任务'});
         taskGroups.forEach((item, index) => {
           const organization = source.find(detail => detail.owner === owner)?.organization || '未分配组织';
           const cells = months.map(month => {
-            const stats = summarizeTaskDetails(source.filter(detail => detail.owner === owner && detail.type === item.type && detail.deadlineDate.startsWith(month)));
-            if (!stats.total) return '<td class="num time-month-start">-</td><td class="num">-</td><td class="num">-</td>';
+            const stats = summarizeTaskDetails(source.filter(detail => detail.owner === owner && (item.type === '总任务' || detail.type === item.type) && detail.deadlineDate.startsWith(month)));
+            if (!stats.total) return '<td class="num time-month-start">-</td><td class="num">-</td>' + (totalTask ? '' : '<td class="num">-</td>');
             const completionRate = Number(taskRate(stats.completed, stats.total));
+            const completionCells = `<td class="num time-month-start">${stats.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td>`;
+            if (totalTask) return completionCells;
+            if (item.type === '总任务') return completionCells + '<td class="num">—</td>';
             const timelyRate = Number(taskRate(stats.timely, stats.total));
-            return `<td class="num time-month-start">${stats.total}</td><td class="num rate${completionRate < 90 ? ' bad' : ''}">${completionRate.toFixed(1)}%</td><td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td>`;
+            return completionCells + `<td class="num rate${timelyRate < 80 ? ' bad' : ''}">${timelyRate.toFixed(1)}%</td>`;
           }).join('');
           rows.push(`<tr>${index === 0 ? `<td class="group-cell" rowspan="${taskGroups.length}">${organization}</td><td class="group-cell" rowspan="${taskGroups.length}">${owner}</td>` : ''}<td><button class="person-detail-btn" type="button" data-timeliness-owner="${owner}" data-timeliness-type="${item.type}">${item.type}</button></td>${cells}</tr>`);
         });
       });
-      table.querySelector('tbody').innerHTML = rows.join('') || `<tr><td colspan="${3 + months.length * 3}">暂无数据</td></tr>`;
+      table.querySelector('tbody').innerHTML = rows.join('') || `<tr><td colspan="${3 + months.length * columnCount}">暂无数据</td></tr>`;
     }
 
     function buildTaskDetails(role = currentTimelinessRole) {
@@ -1188,6 +1207,7 @@
     }
 
     function openTaskDialog({statusKey = '', type = '', owner = '', rateView = '', ownerTasks = false}) {
+      const totalTask = document.getElementById('taskType').value === '总任务' || (ownerTasks && type === '总任务');
       const scopedStats = type ? timelinessTaskStats.filter(item => item.type === type) : timelinessTaskStats;
       const dialogHead = document.getElementById('taskDialogHeadRow');
       const dialogBody = document.querySelector('#taskDialogTable tbody');
@@ -1195,20 +1215,36 @@
       dialogSummary.hidden = true;
       dialogSummary.innerHTML = '';
       if (ownerTasks) {
-        const rows = filteredTimelinessDetails().filter(item => item.owner === owner && (!type || item.type === type)).sort((left, right) => {
+        const rows = filteredTimelinessDetails().filter(item => item.owner === owner && (totalTask || !type || item.type === type)).sort((left, right) => {
           const leftIncomplete = left.statusKey === 'overdueOpen' || left.statusKey === 'pending';
           const rightIncomplete = right.statusKey === 'overdueOpen' || right.statusKey === 'pending';
           if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
           return right.createdAt.localeCompare(left.createdAt);
         });
-        document.getElementById('taskDialogTitle').textContent = `${owner}${type ? ' · ' + type : ''}任务详情`;
-        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th><th>及时状态</th><th>整拼类型</th><th>所属组织</th>';
-        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td><td><span class="${item.timelyClass}">${item.timelyText}</span></td><td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('');
+        document.getElementById('taskDialogTitle').textContent = totalTask ? `${owner} · 总任务详情` : `${owner}${type ? ' · ' + type : ''}任务详情`;
+        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th>' + (totalTask ? '' : '<th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
+        dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td>${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}<td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('');
         taskDialogBackdrop.hidden = false;
         document.body.classList.add('has-dialog');
         return;
       }
       if (rateView === 'completion') {
+        if (totalTask) {
+          const stats = summarizeTaskDetails(filteredTimelinessDetails());
+          document.getElementById('taskDialogTitle').textContent = '总任务完成情况';
+          dialogSummary.innerHTML = [
+            ['任务总数', `${stats.total}项`],
+            ['已完成任务', `${stats.completed}项`],
+            ['待完成任务', `${stats.total - stats.completed}项`],
+            ['完成率', stats.total ? `${taskRate(stats.completed, stats.total)}%` : '—']
+          ].map(([label, value]) => `<div class="task-summary-item"><span>${label}</span><strong>${value}</strong></div>`).join('');
+          dialogSummary.hidden = false;
+          dialogHead.innerHTML = '<th>任务名称</th><th class="num">任务总数</th><th class="num">已完成任务</th><th class="num">待完成任务</th><th class="num">完成率</th>';
+          dialogBody.innerHTML = `<tr><td>总任务</td><td class="num">${stats.total}</td><td class="num">${stats.completed}</td><td class="num">${stats.total - stats.completed}</td><td class="num rate">${stats.total ? taskRate(stats.completed, stats.total) + '%' : '—'}</td></tr>`;
+          taskDialogBackdrop.hidden = false;
+          document.body.classList.add('has-dialog');
+          return;
+        }
         const rateStats = scopedStats.map(task => ({type:task.type, ...summarizeTaskDetails(filteredTimelinessDetails().filter(item => (!owner || item.owner === owner) && item.type === task.type))})).filter(item => item.total > 0);
         const summary = rateStats.reduce((result, item) => ({total:result.total + item.total, completed:result.completed + item.completed, timely:result.timely + item.timely}), {total:0,completed:0,timely:0});
         document.getElementById('taskDialogTitle').textContent = owner ? `${owner}各任务完成率与及时完成率` : '各任务完成率与及时完成率';
@@ -1242,19 +1278,16 @@
     }
 
     updateTimelinessFilterOptions();
-    renderOwnerRateRows();
-    renderPersonnelTaskTable();
-    renderTimelinessKpis();
-    renderTimelinessComposition();
+    applyTimelinessFilters();
     document.querySelectorAll('[data-rate-view]').forEach(button => button.addEventListener('click', () => {
       const task = document.getElementById('taskType').value;
       const owner = document.getElementById('timelinessOwner').value;
-      openTaskDialog({rateView:button.dataset.rateView, type:task === '全部任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
+      openTaskDialog({rateView:button.dataset.rateView, type:task === '全部任务' || task === '总任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
     }));
     document.querySelectorAll('[data-task-status]').forEach(button => button.addEventListener('click', () => {
       const task = document.getElementById('taskType').value;
       const owner = document.getElementById('timelinessOwner').value;
-      openTaskDialog({statusKey:button.dataset.taskStatus, type:task === '全部任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
+      openTaskDialog({statusKey:button.dataset.taskStatus, type:task === '全部任务' || task === '总任务' ? '' : task, owner:owner === '全部人员' ? '' : owner});
     }));
     document.querySelector('#timeTable tbody').addEventListener('click', event => {
       const button = event.target.closest('[data-timeliness-owner]');
@@ -2068,10 +2101,27 @@
     }));
 
     function applyTimelinessFilters() {
-      const cargo = document.getElementById('timelinessCargo').value || '全部';
+      const cargo = document.getElementById('timelinessCargo').value;
+      const cargoColors = {FCL:'#5470c6',LCL:'#91cc75',CONSOL:'#fac858'};
+      const types = cargo ? [cargo] : ['FCL', 'LCL', 'CONSOL'];
       document.querySelectorAll('[data-timeliness-cargo-label]').forEach(label => {
-        label.textContent = `整拼类型：${cargo}`;
+        label.innerHTML = types.map(type => `<span><i style="background:${cargoColors[type]}"></i>${type}</span>`).join('');
       });
+      const totalTask = document.getElementById('taskType').value === '总任务';
+      document.getElementById('timelinessKpis').classList.toggle('total-task-only', totalTask);
+      document.getElementById('timelinessCompletionLabel').textContent = totalTask ? '总任务完成率' : '完成率';
+      document.querySelectorAll('[data-individual-timing]').forEach(card => card.hidden = totalTask);
+      document.querySelector('[data-person-mode="timely"]').hidden = totalTask;
+      document.querySelector('[data-trend-mode="timely"]').hidden = totalTask;
+      if (totalTask) {
+        personChartMode = 'completed';
+        taskTrendMode = 'completed';
+        document.querySelectorAll('[data-person-mode], [data-trend-mode]').forEach(button => {
+          const selected = button.dataset.personMode === 'completed' || button.dataset.trendMode === 'completed';
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+      }
       renderOwnerRateRows();
       renderPersonnelTaskTable();
       renderTimelinessKpis();
