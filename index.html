@@ -493,9 +493,7 @@
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
     #timeTable thead tr:first-child th { z-index:3; }
     #timeTable thead tr:nth-child(2) th { top:42px; z-index:2; }
-    .cargo-tag { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; white-space:nowrap; }
-    .cargo-tag span { display:inline-flex; align-items:center; gap:4px; }
-    .cargo-tag i { width:9px; height:9px; display:inline-block; }
+    .cargo-tag { color:var(--muted); font-size:12px; white-space:nowrap; }
     .task-trend-head { height:auto; min-height:48px; gap:8px; flex-wrap:wrap; padding:8px 15px; }
     .task-trend-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 15px 0; color:var(--muted); font-size:12px; }
     .task-trend-legend span { display:inline-flex; align-items:center; gap:5px; }
@@ -2111,10 +2109,8 @@
 
     function applyTimelinessFilters() {
       const cargo = document.getElementById('timelinessCargo').value;
-      const cargoColors = {FCL:'#5470c6',LCL:'#91cc75',CONSOL:'#fac858'};
-      const types = cargo ? [cargo] : ['FCL', 'LCL', 'CONSOL'];
       document.querySelectorAll('[data-timeliness-cargo-label]').forEach(label => {
-        label.innerHTML = types.map(type => `<span><i style="background:${cargoColors[type]}"></i>${type}</span>`).join('');
+        label.textContent = `整拼类型：${cargo || 'FCL / LCL / CONSOL'}`;
       });
       const totalTask = document.getElementById('taskType').value === '总任务';
       document.getElementById('timelinessKpis').classList.toggle('total-task-only', totalTask);
