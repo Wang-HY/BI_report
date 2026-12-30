@@ -295,6 +295,8 @@
     .panel.is-expanded .task-rate-list { flex: 1; overflow: auto; padding: 22px; }
     .panel.is-expanded .person-rate-chart-wrap { flex: 1; display: flex; overflow: auto; padding: 24px; }
     .panel.is-expanded .person-rate-chart { width: 100%; min-width: 760px; height: calc(100vh - 105px); }
+    .panel.is-expanded #timelinessComposition { flex:1; min-height:0; overflow:auto; }
+    .panel.is-expanded .task-line-chart { height:100%; min-height:275px; }
 
     .chart-switch { display: inline-flex; height: 28px; border: 1px solid #bcc6d3; border-radius: 4px; overflow: hidden; }
     .chart-switch[hidden] { display: none; }
@@ -378,6 +380,9 @@
     #workTable .group-cell, #timeTable .group-cell, #exceptionPersonTable .group-cell { vertical-align: middle; font-weight: 600; background: #fbfdff; border-right: 1px solid #edf0f3; }
     #workloadTablePanel .panel-head { min-height: 54px; height: auto; gap: 8px; padding: 10px 15px; flex-wrap: wrap; }
     #workloadTablePanel .table-tools { flex-wrap: wrap; }
+    .work-metric-options { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; padding:0; border:0; }
+    .work-metric-options label { display:inline-flex; align-items:center; gap:4px; color:#536075; font-size:12px; white-space:nowrap; cursor:pointer; }
+    .work-metric-options input { width:14px; height:14px; margin:0; accent-color:var(--navy); }
     #workSummaryLabel { height: 30px; font-size: 13px; }
     #workSummaryLabel input { width: 15px; flex: none; accent-color: #555; }
     #workSummaryLabel:has(:checked) { background: #fff3e3; color: #333; border-color: #e4c5a1; }
@@ -485,6 +490,9 @@
     .person-rate-empty { display:grid; place-items:end center; width:28px; color:#9ba8b9; font-size:12px; }
     #timeTable .time-month { text-align:center; border-left:2px solid #cbd5e1; background:#f4f7fa; }
     #timeTable .time-month-start { border-left:2px solid #cbd5e1; }
+    #timeTable thead tr:first-child th { z-index:3; }
+    #timeTable thead tr:nth-child(2) th { top:42px; z-index:2; }
+    .cargo-tag { display:inline-flex; align-items:center; padding:4px 8px; border:1px solid #cbd9ea; border-radius:4px; background:#f3f7fc; color:#48617e; font-size:12px; white-space:nowrap; }
     .task-trend-head { height:auto; min-height:48px; gap:8px; flex-wrap:wrap; padding:8px 15px; }
     .task-trend-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:10px 15px 0; color:var(--muted); font-size:12px; }
     .task-trend-legend span { display:inline-flex; align-items:center; gap:5px; }
@@ -677,6 +685,7 @@
           <div class="panel-head">
             <span class="panel-title">业务量明细</span>
             <div class="table-tools">
+              <fieldset class="work-metric-options" id="workMetricOptions" aria-label="可见指标"></fieldset>
               <label class="processing-only" id="workSummaryLabel"><input type="checkbox" id="workOrgSummary">组织汇总</label>
               <button class="expand-btn" id="expandTable" type="button" title="全屏查看列表" aria-label="全屏查看列表">⛶</button>
             </div>
@@ -720,19 +729,19 @@
 
         <div class="grid-2 equal">
           <section class="panel" id="taskMetricsPanel">
-            <div class="panel-head task-trend-head"><span class="panel-title">各人员任务完成情况</span><div class="table-tools"><div class="chart-switch" id="personChartMode" aria-label="人员图指标"><button class="active" type="button" data-person-mode="completed" aria-pressed="true">完成率</button><button type="button" data-person-mode="timely" aria-pressed="false">及时完成率</button></div><button class="expand-btn" id="expandTaskMetrics" type="button" title="放大人员任务完成情况" aria-label="放大人员任务完成情况">⛶</button></div></div>
+            <div class="panel-head task-trend-head"><span class="panel-title">各人员任务完成情况</span><div class="table-tools"><span class="cargo-tag" data-timeliness-cargo-label>整拼类型：全部</span><div class="chart-switch" id="personChartMode" aria-label="人员图指标"><button class="active" type="button" data-person-mode="completed" aria-pressed="true">完成率</button><button type="button" data-person-mode="timely" aria-pressed="false">及时完成率</button></div><button class="expand-btn" id="expandTaskMetrics" type="button" title="放大人员任务完成情况" aria-label="放大人员任务完成情况">⛶</button></div></div>
             <div class="person-rate-legend" id="personRateLegend"></div>
             <div class="person-rate-chart-wrap"><div class="person-rate-chart" id="taskRateRows"></div></div>
           </section>
-          <section class="panel">
-            <div class="panel-head task-trend-head"><span class="panel-title">任务完成趋势图</span><div class="chart-switch" id="taskTrendMode" aria-label="趋势图指标"><button class="active" type="button" data-trend-mode="completed" aria-pressed="true">完成率</button><button type="button" data-trend-mode="timely" aria-pressed="false">及时完成率</button></div></div>
+          <section class="panel" id="taskTrendPanel">
+            <div class="panel-head task-trend-head"><span class="panel-title">任务完成趋势图</span><div class="table-tools"><span class="cargo-tag" data-timeliness-cargo-label>整拼类型：全部</span><div class="chart-switch" id="taskTrendMode" aria-label="趋势图指标"><button class="active" type="button" data-trend-mode="completed" aria-pressed="true">完成率</button><button type="button" data-trend-mode="timely" aria-pressed="false">及时完成率</button></div><button class="expand-btn" id="expandTaskTrend" type="button" title="放大任务完成趋势图" aria-label="放大任务完成趋势图">⛶</button></div></div>
             <div class="task-trend-legend" id="taskTrendLegend"></div>
             <div id="timelinessComposition"></div>
           </section>
         </div>
 
-        <section class="panel table-panel">
-          <div class="panel-head"><span class="panel-title">人员任务统计</span></div>
+        <section class="panel table-panel" id="personnelTaskPanel">
+          <div class="panel-head"><span class="panel-title">人员任务统计</span><button class="expand-btn" id="expandPersonnelTask" type="button" title="放大人员任务统计" aria-label="放大人员任务统计">⛶</button></div>
           <div class="table-wrap">
             <table id="timeTable">
               <thead><tr><th>所属组织</th><th>责任人</th><th>任务类型</th><th>月份</th><th class="num">任务总数</th><th class="num">完成率</th><th class="num">及时完成率</th></tr></thead>
@@ -1701,6 +1710,9 @@
       const organizationSelect = document.getElementById('organizationSelect');
       organizationSelect.innerHTML = `<option value="">所属组织：全部</option>${[...config.organizations, '未分配组织'].map(name => `<option>${name}</option>`).join('')}`;
       document.getElementById('workOwnerOptions').innerHTML = baseEmployeeData.map(item => `<option value="${item.name}"></option>`).join('');
+      document.getElementById('workMetricOptions').innerHTML = workPivotMetrics().map(metric =>
+        `<label><input type="checkbox" value="${metric.key}" checked>${metric.label}</label>`
+      ).join('');
       document.getElementById('cargoTypeSelect').selectedIndex = config.typeIndex;
     }
     function scaledBreakdownTotal(items, factor) {
@@ -1810,7 +1822,8 @@
       const table = document.getElementById('workTable');
       const selectedOrg = document.getElementById('organizationSelect').value;
       const showSummary = document.getElementById('workOrgSummary').checked;
-      const metrics = workPivotMetrics();
+      const selectedMetrics = [...document.querySelectorAll('#workMetricOptions input:checked')].map(input => input.value);
+      const metrics = workPivotMetrics().filter(metric => selectedMetrics.includes(metric.key));
       const source = workGroupData.filter(item => {
         const value = workDateValue(item);
         const processingMatch = !workProcessingOnly || (item.month + item.day) % 3 !== 0;
@@ -1886,6 +1899,15 @@
       body.innerHTML = html.join('');
     }
     document.getElementById('workOrgSummary').addEventListener('change', renderWorkGroupTable);
+    document.getElementById('workMetricOptions').addEventListener('change', event => {
+      if (!event.target.matches('input[type="checkbox"]')) return;
+      if (!document.querySelector('#workMetricOptions input:checked')) {
+        event.target.checked = true;
+        showToast('请至少保留一个指标');
+        return;
+      }
+      renderWorkGroupTable();
+    });
     function applyWorkMode(mode, notify = true) {
       const buttons = [...document.querySelectorAll('#workMode button')];
       buttons.forEach(item => item.classList.toggle('active', item.dataset.mode === mode));
@@ -2030,6 +2052,8 @@
     wireExpand('expandChart');
     wireExpand('expandTable');
     wireExpand('expandTaskMetrics');
+    wireExpand('expandTaskTrend');
+    wireExpand('expandPersonnelTask');
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeExpanded(); });
 
     document.querySelectorAll('.table-search').forEach(input => input.addEventListener('input', () => {
@@ -2044,6 +2068,10 @@
     }));
 
     function applyTimelinessFilters() {
+      const cargo = document.getElementById('timelinessCargo').value || '全部';
+      document.querySelectorAll('[data-timeliness-cargo-label]').forEach(label => {
+        label.textContent = `整拼类型：${cargo}`;
+      });
       renderOwnerRateRows();
       renderPersonnelTaskTable();
       renderTimelinessKpis();
