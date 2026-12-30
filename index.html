@@ -248,11 +248,11 @@
     .weekly-summary-head span { color: var(--muted); font-size: 12px; }
     #exceptionWeeklyKpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     #exceptionWeeklyKpis .kpi { min-height: 110px; }
-    .grid-2.exception-summary-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+    .grid-2.exception-summary-grid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1.15fr); }
     .exception-summary-grid .panel { overflow: hidden; margin-bottom:0; }
-    .exception-detail-grid .panel:not(.is-expanded) { height:460px; display:flex; flex-direction:column; }
-    .exception-detail-grid .panel-head { flex-shrink:0; }
-    .exception-detail-grid .table-wrap, .exception-reasons { flex:1; min-height:0; overflow:auto; }
+    #exceptionReasonPanel:not(.is-expanded) { height:300px; display:flex; flex-direction:column; }
+    #exceptionReasonPanel .panel-head { flex-shrink:0; }
+    .exception-reasons { flex:1; min-height:0; overflow:auto; }
     .exception-reasons { padding:0 16px; }
     .exception-reasons .exception-bar-row {
       grid-template-columns:minmax(0,1fr) 30% 42px;
@@ -279,9 +279,9 @@
     .exception-month-axis { position:sticky; left:0; z-index:1; flex:0 0 30px; height:calc(100% - 30px); background:#fff; color:var(--muted); }
     .exception-month-axis span { position:absolute; right:8px; transform:translateY(50%); }
     .exception-month-groups { flex:1; display:flex; }
-    .exception-month-group { display:grid; grid-template-rows:1fr 30px; flex:1 0 168px; text-align:center; }
-    .exception-month-bars { display:flex; align-items:end; justify-content:center; gap:8px; border-bottom:1px solid #cfd6df; background:repeating-linear-gradient(to bottom,#e7ebf0 0 1px,transparent 1px var(--grid-step)); }
-    .exception-month-bar { position:relative; width:28px; }
+    .exception-month-group { display:grid; grid-template-rows:1fr 30px; flex:1 0 124px; text-align:center; }
+    .exception-month-bars { display:flex; align-items:end; justify-content:center; gap:6px; border-bottom:1px solid #cfd6df; background:repeating-linear-gradient(to bottom,#e7ebf0 0 1px,transparent 1px var(--grid-step)); }
+    .exception-month-bar { position:relative; width:23px; }
     .exception-month-bar .vbar-value { top:-17px; font-size:12px; }
     .exception-month-label { align-self:center; color:#536075; }
     @media (max-width: 1120px) {
@@ -831,14 +831,6 @@
             <div class="panel-head"><span class="panel-title">异常类型分布</span></div>
             <div class="exception-bars" id="exceptionTypeBars"></div>
           </section>
-        </div>
-        <div class="grid-2 exception-summary-grid exception-detail-grid">
-          <section class="panel table-panel" id="exceptionStatisticsPanel">
-            <div class="panel-head"><span class="panel-title">异常统计</span><button class="expand-btn" id="expandExceptionTable" type="button" title="放大异常统计" aria-label="放大异常统计">⛶</button></div>
-            <div class="table-wrap">
-              <table class="report-pivot" id="exceptionStatisticsTable"><thead></thead><tbody></tbody></table>
-            </div>
-          </section>
           <section class="panel" id="exceptionReasonPanel">
             <div class="panel-head">
               <span class="panel-title">根因分析</span>
@@ -847,6 +839,12 @@
             <div class="exception-reasons" id="exceptionReasonBars"></div>
           </section>
         </div>
+        <section class="panel table-panel" id="exceptionStatisticsPanel">
+          <div class="panel-head"><span class="panel-title">异常统计</span><button class="expand-btn" id="expandExceptionTable" type="button" title="放大异常统计" aria-label="放大异常统计">⛶</button></div>
+          <div class="table-wrap">
+            <table class="report-pivot" id="exceptionStatisticsTable"><thead></thead><tbody></tbody></table>
+          </div>
+        </section>
       </section>
     </main>
   </div>
