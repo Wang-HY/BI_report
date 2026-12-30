@@ -500,6 +500,11 @@
     .task-trend-legend i { width:10px; height:10px; border-radius:50%; }
     #timelinessComposition { overflow-x:auto; }
     .task-line-chart { width:100%; min-width:520px; height:275px; display:block; }
+    .task-trend-tooltip { position:fixed; z-index:120; display:grid; gap:6px; padding:9px 11px; background:#fff; border:1px solid #dce5ef; border-radius:5px; box-shadow:0 5px 18px rgba(25,45,72,.18); color:#344054; font-size:12px; pointer-events:none; }
+    .task-trend-tooltip[hidden] { display:none; }
+    .task-trend-tooltip-row { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+    .task-trend-tooltip-row i { width:9px; height:9px; flex:none; border-radius:50%; }
+    .task-trend-tooltip-row strong { margin-left:auto; color:#1d2939; }
     .person-rate-value { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); color: var(--ink); font-size: 10px; font-weight: 700; white-space: nowrap; }
     .person-rate-name { align-self: center; font-size: 12px; font-weight: 600; }
 
@@ -996,13 +1001,61 @@
           path += `${previous ? ' L' : ' M'} ${x(index)} ${y(rate)}`;
           previous = true;
           const label = `${task.type}，${month}，${metricLabel} ${rate}%，${stats[taskTrendMode]}/${stats.total}项`;
-          return `<circle cx="${x(index)}" cy="${y(rate)}" r="5" fill="${task.color}" stroke="#fff" stroke-width="1.5" tabindex="0" aria-label="${label}"><title>${label}</title></circle>`;
+          return `<circle data-trend-point data-task="${task.type}" data-month="${month}" data-rate="${rate}" cx="${x(index)}" cy="${y(rate)}" r="6" fill="${task.color}" stroke="#fff" stroke-width="1.5" tabindex="0" aria-label="${label}"></circle>`;
         }).join('');
-        return `<path d="${path}" fill="none" stroke="${task.color}" stroke-width="2.5" stroke-linejoin="round"/>${points}`;
+        return `<path d="${path}" fill="none" stroke="${task.color}" stroke-width="2.5" stroke-linejoin="round" pointer-events="none"/><path d="${path}" fill="none" stroke="transparent" stroke-width="16" data-trend-line="${task.type}"/>${points}`;
       }).join('');
       const labels = months.map((month,index) => `<text x="${x(index)}" y="244" text-anchor="middle" fill="#53647c" font-size="11">${month.slice(0,4)}年${Number(month.slice(5))}月</text>`).join('');
-      chart.innerHTML = `<svg class="task-line-chart" style="min-width:${width}px" viewBox="0 0 ${width} 260" role="img" aria-label="按截止月份统计各任务${metricLabel}">${grid}${lines}${labels}</svg>`;
+      chart.innerHTML = `<svg class="task-line-chart" style="min-width:${width}px" viewBox="0 0 ${width} 260" role="img" aria-label="按截止月份统计各任务${metricLabel}">${grid}${lines}${labels}</svg><div class="task-trend-tooltip" id="taskTrendTooltip" role="tooltip" hidden></div>`;
     }
+    function showTaskTrendTooltip(point) {
+      const chart = document.getElementById('timelinessComposition');
+      const tooltip = document.getElementById('taskTrendTooltip');
+      const matchingPoints = [...chart.querySelectorAll('[data-trend-point]')].filter(item =>
+        item.dataset.month === point.dataset.month && item.dataset.rate === point.dataset.rate
+      );
+      const heading = document.createElement('strong');
+      heading.textContent = point.dataset.month + ' · ' + (taskTrendMode === 'completed' ? '完成率' : '及时完成率');
+      tooltip.replaceChildren(heading);
+      matchingPoints.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'task-trend-tooltip-row';
+        const dot = document.createElement('i');
+        dot.style.background = item.getAttribute('fill');
+        const name = document.createElement('span');
+        name.textContent = item.dataset.task;
+        const rate = document.createElement('strong');
+        rate.textContent = item.dataset.rate + '%';
+        row.append(dot, name, rate);
+        tooltip.append(row);
+      });
+      tooltip.hidden = false;
+      const rect = point.getBoundingClientRect();
+      const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tooltip.offsetWidth / 2, window.innerWidth - tooltip.offsetWidth - 8));
+      const top = rect.top - tooltip.offsetHeight - 8 >= 8 ? rect.top - tooltip.offsetHeight - 8 : rect.bottom + 8;
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${Math.min(top, window.innerHeight - tooltip.offsetHeight - 8)}px`;
+    }
+    const taskTrendChart = document.getElementById('timelinessComposition');
+    taskTrendChart.addEventListener('pointermove', event => {
+      let point = event.target.closest('[data-trend-point]');
+      const line = event.target.closest('[data-trend-line]');
+      if (!point && line) {
+        const points = [...taskTrendChart.querySelectorAll('[data-trend-point]')].filter(item => item.dataset.task === line.dataset.trendLine);
+        point = points.reduce((closest, item) => {
+          const rect = item.getBoundingClientRect();
+          const distance = Math.abs(rect.left + rect.width / 2 - event.clientX);
+          return !closest || distance < closest.distance ? {item, distance} : closest;
+        }, null)?.item;
+      }
+      if (point) showTaskTrendTooltip(point);
+      else document.getElementById('taskTrendTooltip')?.setAttribute('hidden', '');
+    });
+    taskTrendChart.addEventListener('pointerleave', () => document.getElementById('taskTrendTooltip')?.setAttribute('hidden', ''));
+    taskTrendChart.addEventListener('focusin', event => {
+      if (event.target.matches('[data-trend-point]')) showTaskTrendTooltip(event.target);
+    });
+    taskTrendChart.addEventListener('focusout', () => document.getElementById('taskTrendTooltip')?.setAttribute('hidden', ''));
     document.querySelectorAll('[data-trend-mode]').forEach(button => button.addEventListener('click', () => {
       taskTrendMode = button.dataset.trendMode;
       document.querySelectorAll('[data-trend-mode]').forEach(item => {
