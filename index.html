@@ -385,7 +385,7 @@
     #workTable {
       --org-width: 128px;
       --owner-width: 102px;
-      --total-width: 98px;
+      --total-width: 110px;
       isolation: isolate;
       table-layout: fixed;
       border-collapse: separate;
@@ -1834,9 +1834,10 @@
         metrics.push({key:'typeTickets',label:currentRole === '进口操作' ? '端到端票数' : 'LCL票数',precision:0,value:item => item.lcl});
         return metrics;
       }
-      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' : currentRole === '出口操作（整箱）' ? 'FCL(FEU)' : 'FEU',precision:1,value:item => item.feu});
-      if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'CBM',precision:3,value:item => item.cbm});
-      metrics.push({key:'tickets',label:'总票数',precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
+      if (config.metrics.includes('feu')) metrics.push({key:'feu',label:currentRole === '出口操作（拼箱）' ? 'CONSOL(FEU)' : 'FCL(FEU)',precision:1,value:item => item.feu});
+      if (config.metrics.includes('cbm') && currentRole !== '出口操作（拼箱）') metrics.push({key:'cbm',label:'LCL(CBM)',precision:3,value:item => item.cbm});
+      const ticketLabel = currentRole === '客服' ? 'FCL+LCL票数' : currentRole === '出口操作（整箱）' ? 'FCL票数' : 'LCL票数';
+      metrics.push({key:'tickets',label:ticketLabel,precision:0,value:item => config.ticketTypes.reduce((sum, type) => sum + item[type], 0)});
       return metrics;
     }
     function workOrganization(employee) {
@@ -1902,7 +1903,7 @@
       ).join('')).join('');
       const totals = metrics.map((metric, index) => `<th ${totalAttributes(index)}>${metric.label}</th>`).join('');
       const columnCount = 2 + metrics.length * (months.length + 1);
-      const monthWidth = 82;
+      const monthWidth = 110;
       table.style.minWidth = `calc(var(--org-width) + var(--owner-width) + ${metrics.length} * var(--total-width) + ${months.length * metrics.length * monthWidth}px)`;
       table.querySelector('colgroup')?.remove();
       table.insertAdjacentHTML('afterbegin', `<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)">${months.length ? `<col span="${months.length * metrics.length}">` : ''}<col span="${metrics.length}" style="width:var(--total-width)"></colgroup>`);
