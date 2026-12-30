@@ -462,8 +462,6 @@
     .report-pivot .sticky-org, .report-pivot .sticky-owner, .report-pivot .sticky-task { position: sticky; z-index: 2; }
     .report-pivot .sticky-task { left: calc(var(--org-width) + var(--owner-width)); border-right: 1px solid #dedede; }
     .report-pivot thead .sticky-task { z-index: 5; }
-    .report-pivot .rate { color: var(--green); }
-    .report-pivot .rate.bad { color: var(--red); }
     .report-pivot .count-detail {
       width: 100%; height: 100%; padding: 0; text-align: right;
       border: 0; background: transparent; color: inherit; font: inherit;
@@ -1168,35 +1166,33 @@
       const totalTask = selectedTask === '总任务';
       const source = filteredTimelinessDetails();
       const months = [...new Set(source.map(item => item.deadlineDate.slice(0, 7)))].sort();
-      const periods = [...months, ''];
       const table = document.getElementById('timeTable');
       const metrics = totalTask ? ['任务总数', '完成率'] : ['任务总数', '完成率', '及时完成率'];
-      const columnCount = periods.length * metrics.length;
+      const columnCount = months.length * metrics.length;
       table.style.minWidth = `calc(var(--org-width) + var(--owner-width) + 112px + ${columnCount * 96}px)`;
       table.querySelector('colgroup')?.remove();
       table.insertAdjacentHTML('afterbegin', '<colgroup><col style="width:var(--org-width)"><col style="width:var(--owner-width)"><col style="width:112px"></colgroup>');
-      const headers = periods.map(month =>
-        `<th class="month-start" colspan="${metrics.length}">${month ? reportMonthLabel(month) : '期间合计'}</th>`).join('');
-      const subheaders = periods.map(() => metrics.map((label, index) =>
+      const headers = months.map(month =>
+        `<th class="month-start" colspan="${metrics.length}">${reportMonthLabel(month)}</th>`).join('');
+      const subheaders = months.map(() => metrics.map((label, index) =>
         `<th class="num${index === 0 ? ' month-start' : ''}">${label}</th>`).join('')).join('');
       table.tHead.innerHTML = `<tr><th class="sticky-org" rowspan="2">所属组织</th><th class="sticky-owner" rowspan="2">责任人</th><th class="sticky-task" rowspan="2">任务类型</th>${headers}</tr><tr>${subheaders}</tr>`;
 
       function cells(records, isTotalTask) {
-        return periods.map((month, index) => {
-          const stats = summarizeTaskDetails(month ? records.filter(item => item.deadlineDate.startsWith(month)) : records);
-          const style = month ? (index % 2 ? ' month-alt' : '') : ' total-cell';
-          const rateCell = (count, threshold) => {
-            if (!stats.total) return `<td class="num missing${style}">—</td>`;
-            const rate = taskRate(count, stats.total);
-            return `<td class="num rate${rate < threshold ? ' bad' : ''}${style}">${rate}%</td>`;
+        return months.map((month, index) => {
+          const stats = summarizeTaskDetails(records.filter(item => item.deadlineDate.startsWith(month)));
+          const style = index % 2 ? ' month-alt' : '';
+          const rateCell = count => {
+            if (!stats.total || count === null) return `<td class="num missing${style}">—</td>`;
+            return `<td class="num${style}">${taskRate(count, stats.total)}%</td>`;
           };
           const count = `<button type="button" class="count-detail" data-month="${month}" title="查看任务明细">${stats.total}</button>`;
-          const timely = isTotalTask ? `<td class="num missing${style}">—</td>` : rateCell(stats.timely, 80);
-          return `<td class="num month-start${style}">${count}</td>` + rateCell(stats.completed, 90) + (totalTask ? '' : timely);
+          const timely = totalTask ? '' : rateCell(isTotalTask ? null : stats.timely);
+          return `<td class="num month-start${style}">${count}</td>` + rateCell(stats.completed) + timely;
         }).join('');
       }
 
-      const rows = [`<tr class="grand-total" data-timeliness-type="${totalTask ? '总任务' : ''}"><td class="sticky-org" colspan="3">明细合计</td>${cells(source, totalTask)}</tr>`];
+      const rows = [];
       timelinessRoleConfigs[currentTimelinessRole].owners.forEach(owner => {
         const records = source.filter(item => item.owner === owner);
         if (!records.length) return;
@@ -1304,7 +1300,7 @@
       dialogSummary.innerHTML = '';
       if (ownerTasks) {
         const rows = filteredTimelinessDetails().filter(item =>
-          (!owner || item.owner === owner) && (totalTask || !type || item.type === type) &&
+          item.owner === owner && (totalTask || !type || item.type === type) &&
           (!month || item.deadlineDate.startsWith(month))
         ).sort((left, right) => {
           const leftIncomplete = left.statusKey === 'overdueOpen' || left.statusKey === 'pending';
@@ -1312,7 +1308,7 @@
           if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
           return right.createdAt.localeCompare(left.createdAt);
         });
-        const label = [owner || '明细合计', type, month && reportMonthLabel(month)].filter(Boolean).join(' · ');
+        const label = [owner, type, month && reportMonthLabel(month)].filter(Boolean).join(' · ');
         document.getElementById('taskDialogTitle').textContent = `${label} · 任务详情`;
         dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th>' + (totalTask ? '' : '<th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
         dialogBody.innerHTML = rows.map(item => `<tr><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td>${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}<td>${item.cargo}</td><td>${item.organization}</td></tr>`).join('') || `<tr><td class="empty-cell" colspan="${totalTask ? 11 : 12}">暂无任务</td></tr>`;
