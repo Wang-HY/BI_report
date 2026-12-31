@@ -600,7 +600,8 @@
     .dialog-close:hover { background: #f2f5f8; }
     .task-dialog-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: #f8fafc; }
     .task-dialog-summary[hidden] { display: none; }
-    .dialog-filter-bar { min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .dialog-filter-bar { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .dialog-filter-bar label:not(:first-child) { margin-left: 12px; }
     .dialog-filter-bar label { color: #536075; font-size: 12px; font-weight: 600; }
     .dialog-filter-bar select { width: 150px; height: 32px; border: 1px solid #c6d2e1; border-radius: 4px; background: #fff; padding: 0 8px; color: var(--ink); }
     .dialog-filter-bar[hidden] { display: none; }
@@ -881,6 +882,8 @@
       <div class="dialog-filter-bar" id="taskTimelyFilterBar" hidden>
         <label for="taskTimelyFilter">及时状态</label>
         <select id="taskTimelyFilter"><option value="">全部</option><option>及时</option><option>超时</option></select>
+        <label for="taskCompletionFilter">完成状态</label>
+        <select id="taskCompletionFilter"><option value="">全部</option><option>已完成</option><option>未完成</option></select>
       </div>
       <div class="table-wrap">
         <table id="taskDialogTable">
@@ -1240,24 +1243,29 @@
             const status = {
               timely:['已完成','status','及时','status','-'],
               lateCompleted:['已完成','status','超时','status warn','超过截止时间完成'],
-              overdueOpen:['未完成','status bad','已超时','status bad','等待业务处理'],
-              pending:['处理中','status neutral','未到期','status neutral','-']
+              overdueOpen:['未完成','status bad','超时','status bad','等待业务处理'],
+              pending:['未完成','status neutral','及时','status','-']
             }[statusKey];
+            // 对调首条及时完成和末条超时完成的负责人，让首月的示例覆盖四种状态。
+            const firstTimely = statusKey === 'timely' && serial === 1;
+            const lastLate = statusKey === 'lateCompleted' && index === count - 1;
+            const assignedIndex = statusKey === 'lateCompleted' && !lastLate || firstTimely ? typeIndex : typeIndex + 1;
+            const ownerIndex = (statusKey === 'timely' && !firstTimely ? serial + typeIndex : assignedIndex) % owners.length;
             details.push({
               orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}2026${month}${String(serial).padStart(4, '0')}`,
               type:stat.type,
               cargo:cargoTypes[(serial + typeIndex) % cargoTypes.length],
-              owner:owners[statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length],
+              owner:owners[ownerIndex],
               documentType:documentTypes[(serial + typeIndex) % documentTypes.length],
               documentNo:`DOC2026${month}${String(serial).padStart(5, '0')}`,
-              trigger:statusKey === 'timely' ? '-' : `${month}-${day} 09:${minute}`,
+              trigger:status[2] === '及时' ? '-' : `${month}-${day} 09:${minute}`,
               deadline:`${month}-${day} 18:00`,
               deadlineDate:`2026-${month}-${day}`,
               etd:`${month}-${day} 20:00`,
               atd:`${month}-${nextDay} 06:30`,
               eta:`${month}-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
               ata:statusKey === 'lateCompleted' && serial % 3 === 0 ? `${month}-${String((serial % 7) + 8).padStart(2, '0')} 13:20` : '-',
-              organization:organizations[(statusKey === 'timely' ? (serial + typeIndex) % owners.length : statusKey === 'lateCompleted' ? typeIndex % owners.length : (typeIndex + 1) % owners.length) % organizations.length],
+              organization:organizations[ownerIndex % organizations.length],
               createdAt:`${month}-${day} 08:${minute}`,
               completedBy:statusKey === 'lateCompleted' ? owners[(serial + typeIndex + 1) % owners.length] : '-',
               completionReason:statusKey === 'lateCompleted' ? completionReasons[(serial + typeIndex) % completionReasons.length] : '-',
@@ -1292,14 +1300,17 @@
 
     const taskDialogBackdrop = document.getElementById('taskDialogBackdrop');
     const taskTimelyFilter = document.getElementById('taskTimelyFilter');
+    const taskCompletionFilter = document.getElementById('taskCompletionFilter');
     const taskDetailCount = document.getElementById('taskDetailCount');
 
     function filterTaskDetails() {
-      const status = taskTimelyFilter.value;
+      const timely = taskTimelyFilter.value;
+      const completion = taskCompletionFilter.value;
       const body = document.querySelector('#taskDialogTable tbody');
       let count = 0;
       for (const row of body.querySelectorAll('tr[data-timely-status]')) {
-        row.hidden = Boolean(status && row.dataset.timelyStatus !== status);
+        row.hidden = (timely !== '' && row.dataset.timelyStatus !== timely) ||
+          (completion !== '' && row.dataset.completionStatus !== completion);
         if (!row.hidden) count++;
       }
       body.querySelector('.empty-cell').parentElement.hidden = count > 0;
@@ -1307,6 +1318,7 @@
       body.closest('.table-wrap').scrollTop = 0;
     }
     taskTimelyFilter.addEventListener('change', filterTaskDetails);
+    taskCompletionFilter.addEventListener('change', filterTaskDetails);
 
     function closeTaskDialog() {
       taskDialogBackdrop.hidden = true;
@@ -1322,7 +1334,10 @@
       dialogSummary.hidden = true;
       dialogSummary.innerHTML = '';
       taskTimelyFilter.value = '';
-      document.getElementById('taskTimelyFilterBar').hidden = !ownerTasks || totalTask;
+      taskCompletionFilter.value = '';
+      document.getElementById('taskTimelyFilterBar').hidden = !ownerTasks;
+      taskTimelyFilter.hidden = totalTask;
+      taskTimelyFilter.labels[0].hidden = totalTask;
       taskDetailCount.hidden = !ownerTasks;
       if (ownerTasks) {
         const rows = filteredTimelinessDetails().filter(item =>
@@ -1336,11 +1351,19 @@
         });
         const label = [owner, type, month && reportMonthLabel(month)].filter(Boolean).join(' · ');
         document.getElementById('taskDialogTitle').textContent = `${label} · 任务详情`;
-        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th><th>完成状态</th>' + (totalTask ? '' : '<th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
+        dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th>' +
+          (totalTask ? '<th>完成状态</th>' : '<th>触发状态</th><th>完成状态</th><th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
         dialogBody.innerHTML = rows.map(item => {
-          const status = item.statusKey === 'overdueOpen' ? '超时' : item.timelyText;
-          return `<tr data-timely-status="${status}"><td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td><td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td><td><span class="${item.completeClass}">${item.completeText}</span></td>${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}<td>${item.cargo}</td><td>${item.organization}</td></tr>`;
-        }).join('') + `<tr hidden><td class="empty-cell" colspan="${totalTask ? 11 : 12}">暂无任务</td></tr>`;
+          const trigger = item.trigger === '-' ? '未触发' : '已触发';
+          return `<tr data-timely-status="${item.timelyText}" data-completion-status="${item.completeText}">
+            <td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td>
+            <td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td>
+            ${totalTask ? '' : `<td>${trigger}</td>`}
+            <td><span class="${item.completeClass}">${item.completeText}</span></td>
+            ${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}
+            <td>${item.cargo}</td><td>${item.organization}</td>
+          </tr>`;
+        }).join('') + `<tr hidden><td class="empty-cell" colspan="${dialogHead.cells.length}">暂无任务</td></tr>`;
         filterTaskDetails();
         taskDialogBackdrop.hidden = false;
         document.body.classList.add('has-dialog');
