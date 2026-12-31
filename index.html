@@ -1251,6 +1251,7 @@
             const lastLate = statusKey === 'lateCompleted' && index === count - 1;
             const assignedIndex = statusKey === 'lateCompleted' && !lastLate || firstTimely ? typeIndex : typeIndex + 1;
             const ownerIndex = (statusKey === 'timely' && !firstTimely ? serial + typeIndex : assignedIndex) % owners.length;
+            const triggered = statusKey === 'lateCompleted' || statusKey === 'overdueOpen';
             details.push({
               orderNo:`${prefixes[(serial + typeIndex) % prefixes.length]}2026${month}${String(serial).padStart(4, '0')}`,
               type:stat.type,
@@ -1258,15 +1259,16 @@
               owner:owners[ownerIndex],
               documentType:documentTypes[(serial + typeIndex) % documentTypes.length],
               documentNo:`DOC2026${month}${String(serial).padStart(5, '0')}`,
-              trigger:status[2] === '及时' ? '-' : `${month}-${day} 09:${minute}`,
-              deadline:`${month}-${day} 18:00`,
+              trigger:triggered ? `${month}-${day} 09:${minute}` : '-',
+              deadline:triggered ? `${month}-${day} 18:00` : '',
+              // 统计月份使用计划日期，未触发任务也按月归组。
               deadlineDate:`2026-${month}-${day}`,
               etd:`${month}-${day} 20:00`,
               atd:`${month}-${nextDay} 06:30`,
               eta:`${month}-${String((serial % 7) + 8).padStart(2, '0')} 09:00`,
               ata:statusKey === 'lateCompleted' && serial % 3 === 0 ? `${month}-${String((serial % 7) + 8).padStart(2, '0')} 13:20` : '-',
               organization:organizations[ownerIndex % organizations.length],
-              createdAt:`${month}-${day} 08:${minute}`,
+              createdAt:triggered ? `${month}-${day} 08:${minute}` : '',
               completedBy:statusKey === 'lateCompleted' ? owners[(serial + typeIndex + 1) % owners.length] : '-',
               completionReason:statusKey === 'lateCompleted' ? completionReasons[(serial + typeIndex) % completionReasons.length] : '-',
               completedTime,
@@ -1347,23 +1349,20 @@
           const leftIncomplete = left.statusKey === 'overdueOpen' || left.statusKey === 'pending';
           const rightIncomplete = right.statusKey === 'overdueOpen' || right.statusKey === 'pending';
           if (leftIncomplete !== rightIncomplete) return leftIncomplete ? -1 : 1;
-          return right.createdAt.localeCompare(left.createdAt);
+          return (right.createdAt || right.deadlineDate).localeCompare(left.createdAt || left.deadlineDate);
         });
         const label = [owner, type, month && reportMonthLabel(month)].filter(Boolean).join(' · ');
         document.getElementById('taskDialogTitle').textContent = `${label} · 任务详情`;
         dialogHead.innerHTML = '<th>订单号</th><th>任务名称</th><th>处理人</th><th>单据类型</th><th>单据编号</th><th>创建时间</th><th>截止时间</th><th>完成时间</th>' +
-          (totalTask ? '<th>完成状态</th>' : '<th>触发状态</th><th>完成状态</th><th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
-        dialogBody.innerHTML = rows.map(item => {
-          const trigger = item.trigger === '-' ? '未触发' : '已触发';
-          return `<tr data-timely-status="${item.timelyText}" data-completion-status="${item.completeText}">
+          '<th>完成状态</th>' + (totalTask ? '' : '<th>及时状态</th>') + '<th>整拼类型</th><th>所属组织</th>';
+        dialogBody.innerHTML = rows.map(item => `
+          <tr data-timely-status="${item.timelyText}" data-completion-status="${item.completeText}">
             <td>${item.orderNo}</td><td>${item.type}</td><td>${item.owner}</td><td>${item.documentType}</td><td>${item.documentNo}</td>
             <td>${item.createdAt}</td><td>${item.deadline}</td><td>${item.completedTime}</td>
-            ${totalTask ? '' : `<td>${trigger}</td>`}
             <td><span class="${item.completeClass}">${item.completeText}</span></td>
             ${totalTask ? '' : `<td><span class="${item.timelyClass}">${item.timelyText}</span></td>`}
             <td>${item.cargo}</td><td>${item.organization}</td>
-          </tr>`;
-        }).join('') + `<tr hidden><td class="empty-cell" colspan="${dialogHead.cells.length}">暂无任务</td></tr>`;
+          </tr>`).join('') + `<tr hidden><td class="empty-cell" colspan="${dialogHead.cells.length}">暂无任务</td></tr>`;
         filterTaskDetails();
         taskDialogBackdrop.hidden = false;
         document.body.classList.add('has-dialog');
